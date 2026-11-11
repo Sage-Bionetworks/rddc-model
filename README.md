@@ -95,8 +95,7 @@ the import script only to reproduce the original conversion.
   such as `IntakeFormFile`) that carry a category. It is filled only where the
   category and the class match one to one.
 - Prefix names and URIs (`SNOMEDCT`, `LOINC`, `ORPHA`, `CHEMBL.COMPOUND`, `sc`, `dct`, ...)
-  match `header.yaml` and the other modules, so a CURIE expands to the same URI
-  everywhere. Keep them in step when you change either file.
+  match `header.yaml` and the other modules.
 
 ### Conventions
 
