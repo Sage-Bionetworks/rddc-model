@@ -59,7 +59,6 @@ jobs:
             echo "::endgroup::"
           done
 
-<<<<<<< HEAD
       - name: Check the structure, modality and biometric annotations on data file classes
         run: python scripts/check_structure.py schema/data.yaml
 
@@ -91,6 +90,9 @@ jobs:
       - name: Build the documentation site (checks the recipes and data file examples)
         run: python scripts/build_site.py "$RUNNER_TEMP/site"
 
+      - name: Check standards_table.md is up to date
+        run: python scripts/build_standards_table.py --check
+
   release:
     needs: validate
     if: startsWith(github.ref, 'refs/tags/v')
@@ -110,7 +112,3 @@ jobs:
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Data model release $GITHUB_REF_NAME"
           gh release upload "$GITHUB_REF_NAME" schema/generated/* --repo "$GITHUB_REPOSITORY" --clobber
-=======
-      - name: Check standards_table.md is up to date
-        run: python scripts/build_standards_table.py --check
->>>>>>> 88ae45c (Revisisons from VnV feedback)
