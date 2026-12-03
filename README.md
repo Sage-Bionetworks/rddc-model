@@ -39,6 +39,7 @@ content was first converted from the "RAPID Ontology Exploration" workbook.
 | `src/data/data_categories.yaml` | One `DataCategory` per kind of incoming data (22), with the standards proposed for it |
 | `src/data/coverage_domains.yaml` | The 46 `CoverageDomain`s, each in one of 7 domain groups |
 | `scripts/merge_data.py` | Merges the data files into one `StandardsCatalog` document for validation |
+| `scripts/check_references.py` | Checks that ids named in the merged catalog (`proposedStandards`, `alignedCategories`, ...) exist |
 | `scripts/build_standards_table.py` | Generates `standards_table.md` (name, version, purpose, status) from the registry |
 | `standards_table.md` | Generated summary table of the standards. Do not edit by hand |
 
@@ -128,9 +129,11 @@ Using MONDO as the example:
 - `DataCategory.dataClasses` names the data file classes (`DataFile` subclasses,
   such as `IntakeFormFile`) that carry a category. It is filled only where the
   category and the class match one to one.
-- `DataCategory.proposedStandards` refers to standards by their `id`. When you
-  rename or remove a standard, update `data_categories.yaml` too: the validator
-  does not catch a reference to a missing standard.
+- `DataCategory.proposedStandards` refers to standards by their `id`, as
+  `StandardEntry.alignedCategories` and `coveredDomains` refer to categories and
+  domains. When you rename or remove one, update the files that refer to it too:
+  `make data` (`scripts/check_references.py`) fails on a reference to an id
+  that doesn't exist.
 - Prefix names and URIs (`SNOMEDCT`, `LOINC`, `ORPHA`, `CHEMBL.COMPOUND`, `sc`, `dct`, ...)
   match `header.yaml`.
 
@@ -140,8 +143,7 @@ Using MONDO as the example:
 pip install "linkml==1.11.1"
 linkml validate schema/standards.yaml # schema against the LinkML metamodel
 linkml-lint --config .linkml-lint.yaml schema/standards.yaml
-python scripts/merge_data.py src/data > /tmp/catalog.yaml
-linkml validate -s schema/standards.yaml -C StandardsCatalog /tmp/catalog.yaml # the data
+make data # the data: merges src/data/*.yaml and validates it as a StandardsCatalog
 ```
 
 ## Funding
