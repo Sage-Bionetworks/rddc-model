@@ -23,8 +23,7 @@ standards:
   accessRequirements: UMLS license required for US access and download.
   updateFrequency: Biannual March & September
   selectionStatus: SELECTED
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - PATIENT_HISTORY
   - ASSESSMENTS
   - EHR_DATA
@@ -102,8 +101,7 @@ standards:
   accessRequirements: HPO license; attribution and other conditions apply (see license URL)
   updateFrequency: Irregular (~1/mo)
   selectionStatus: SELECTED
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - PATIENT_HISTORY
   - ASSESSMENTS
   - EHR_DATA
@@ -158,8 +156,7 @@ standards:
   licenseUrl: https://loinc.org/license
   updateFrequency: Biannual, working to switch to monthly
   selectionStatus: SELECTED
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - PATIENT_HISTORY
   - ASSESSMENTS
   - EHR_DATA
@@ -206,8 +203,7 @@ standards:
   license: BSD-3-Clause
   licenseUrl: https://github.com/ga4gh/phenopacket-schema/blob/master/LICENSE
   selectionStatus: SELECTED
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - PATIENT_HISTORY
   - FAMILY_HISTORY
   - GENETIC_TESTING
@@ -253,7 +249,7 @@ standards:
   bioregistryPrefix: icd10cm
   standardType: CLASSIFICATION
   releaseVersion: 'FY 2027'
-  releaseDate: '2026-10-1'
+  releaseDate: '2026-10-01'
   directDownloadAccess: true
   downloadApiAccess: false
   directDownloadUrls:
@@ -267,8 +263,7 @@ standards:
   - https://www.cdc.gov/nchs/icd/icd-10-cm/
   updateFrequency: ~Annual
   selectionStatus: UNDER_CONSIDERATION
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - PATIENT_HISTORY
   - EHR_DATA
   - FAMILY_HISTORY
@@ -316,8 +311,7 @@ standards:
   licenseUrl: https://github.com/DiseaseOntology/HumanDiseaseOntology/blob/main/LICENSE
   updateFrequency: ~Monthly
   selectionStatus: UNDER_CONSIDERATION
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - PATIENT_HISTORY
   - FAMILY_HISTORY
   - PHENOTYPIC_DATA
@@ -361,8 +355,7 @@ standards:
   licenseUrl: https://creativecommons.org/licenses/by/4.0/
   updateFrequency: ~Monthly
   selectionStatus: SELECTED
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - PATIENT_HISTORY
   - FAMILY_HISTORY
   - PHENOTYPIC_DATA
@@ -400,8 +393,7 @@ standards:
   license: CC-BY-3.0
   licenseUrl: https://creativecommons.org/licenses/by/3.0/
   selectionStatus: UNDER_CONSIDERATION
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - PATIENT_HISTORY
   - FAMILY_HISTORY
   - DIFFERENTIAL_DIAGNOSIS_REPORT
@@ -440,8 +432,7 @@ standards:
   accessRequirements: Public Domain
   licenseUrl: https://github.com/monarch-initiative/MAxO/blob/master/LICENSE
   selectionStatus: SELECTED
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - ASSESSMENTS
   - SPECIALIST_FINDINGS
   - VISIT_NOTES
@@ -476,8 +467,7 @@ standards:
   licenseUrl: https://creativecommons.org/licenses/by/4.0
   updateFrequency: Biannual July/December
   selectionStatus: UNDER_CONSIDERATION
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - PATIENT_HISTORY
   - FAMILY_HISTORY
   - DIFFERENTIAL_DIAGNOSIS_REPORT
@@ -502,8 +492,7 @@ standards:
   otherUrls:
   - https://arxiv.org/abs/2506.18772
   selectionStatus: UNDER_CONSIDERATION
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - SOCIAL_HABITS_RISK_FACTORS
   - INTAKE_FORMS
   coveredDomains:
@@ -542,8 +531,7 @@ standards:
   accessRequirements: UMLS License
   updateFrequency: Weekly/Monthly
   selectionStatus: SELECTED
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - ALLERGIES
   - MEDICATIONS
   coveredDomains:
@@ -578,8 +566,7 @@ standards:
   licenseUrl: http://creativecommons.org/licenses/by-nc/4.0/legalcode
   updateFrequency: Irregular
   selectionStatus: UNDER_CONSIDERATION
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - MEDICATIONS
   coveredDomains:
   - GENES_AND_MOLECULAR_TARGETS
@@ -620,8 +607,7 @@ standards:
   licenseUrl: https://creativecommons.org/licenses/by/4.0/
   updateFrequency: Monthly
   selectionStatus: UNDER_CONSIDERATION
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
     - MEDICATIONS
   coveredDomains:
     - GENES_AND_MOLECULAR_TARGETS
@@ -658,8 +644,7 @@ standards:
   licenseUrl: https://github.com/The-Sequence-Ontology/SO-Ontologies/blob/master/LICENSE
   updateFrequency: Irregular
   selectionStatus: SELECTED
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - GENETIC_TESTING
   coveredDomains:
   - SEQUENCE_VARIANTS_AND_VARIANT_NOTATION
@@ -675,7 +660,7 @@ standards:
   standardType: NOMENCLATURE
   releaseVersion: '21.1.5'
   releaseDate: '2026-10-02'
-  directDownloadAccess: false
+  directDownloadAccess: true
   downloadApiAccess: false
   directDownloadUrls:
   - https://github.com/HGVSnomenclature/hgvs-nomenclature
@@ -683,6 +668,9 @@ standards:
   releaseApiUrls:
   - https://api.github.com/repos/HGVSnomenclature/hgvs-nomenclature/releases
   versionSelectionMethod: GITHUB_RELEASES
+  dataFormats:
+  - MD
+  - HTML
   otherUrls:
   - https://hgvs-nomenclature.org/stable/
   - https://github.com/HGVSnomenclature/hgvs-nomenclature
@@ -690,8 +678,7 @@ standards:
   licenseUrl: https://github.com/HGVSnomenclature/hgvs-nomenclature/blob/main/LICENSE.txt
   updateFrequency: Irregular
   selectionStatus: SELECTED
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - GENETIC_TESTING
   coveredDomains:
   - SEQUENCE_VARIANTS_AND_VARIANT_NOTATION
@@ -722,8 +709,7 @@ standards:
   - https://ucum.org/docs/artifacts
   licenseUrl: https://ucum.org/license
   selectionStatus: SELECTED
-  harmonizationTasks:
-  alignedCategories:
+   alignedCategories:
   - VITALS_MEASUREMENTS
   coveredDomains:
   - UNITS_OF_MEASUREMENT
@@ -749,8 +735,7 @@ standards:
   - https://github.com/OHDSI/CommonDataModel/releases
   - https://github.com/OHDSI/CommonDataModel/releases/tag/v5.4.3
   selectionStatus: SELECTED
-  harmonizationTasks:
-  conformsToUrls:
+   conformsToUrls:
   - https://ohdsi.github.io/CommonDataModel/cdm54.html
   notes:
   - Provides a common relational data model for harmonizing observational healthcare data and supporting standardized analyses.
@@ -787,8 +772,7 @@ standards:
   licenseUrl: https://hl7.org/fhir/R4/license.html
   updateFrequency: Irregular, versioned releases
   selectionStatus:
-  harmonizationTasks:
-  conformsToUrls:
+   conformsToUrls:
   - http://hl7.org/fhir/R4
   alignedCategories:
   - PATIENT_PROFILE
@@ -881,8 +865,7 @@ standards:
   otherUrls:
   - https://github.com/EBISPOT/DUO
   selectionStatus: UNDER_CONSIDERATION
-  harmonizationTasks:
-  notes:
+   notes:
   - Standardizes the representation of data use permissions and restrictions for research datasets.
 
 - id: ODRL
@@ -901,8 +884,7 @@ standards:
   otherUrls:
   - https://www.w3.org/TR/odrl-vocab/
   selectionStatus: UNDER_CONSIDERATION
-  harmonizationTasks:
-  notes:
+   notes:
   - Provides a machine-readable framework for expressing permissions, prohibitions, and obligations associated with data use.
   - W3C recommendation publishes versioned specification; no rolling release API.
 
@@ -927,8 +909,7 @@ standards:
   - https://github.com/w3c-cg/dpv
   - https://w3id.org/dpv
   selectionStatus: UNDER_CONSIDERATION
-  harmonizationTasks:
-  notes:
+   notes:
   - Standardizes the representation of privacy-related information, including personal data processing, consent, and legal requirements.
 
 - id: OMIM
@@ -958,8 +939,7 @@ standards:
   licenseUrl: https://omim.org/help/agreement
   updateFrequency: Daily
   selectionStatus: SELECTED
-  harmonizationTasks:
-  conformsToUrls: 
+   conformsToUrls: 
   alignedCategories:
   - PATIENT_HISTORY
   - FAMILY_HISTORY
@@ -1010,8 +990,7 @@ standards:
   licenseUrl: https://github.com/ga4gh/vrs/blob/2.1.0/LICENSE
   updateFrequency: Irregular, versioned releases
   selectionStatus: SELECTED
-  harmonizationTasks:
-  conformsToUrls:
+   conformsToUrls:
   - https://vrs.ga4gh.org/en/2.1/
   alignedCategories:
   - GENETIC_TESTING
@@ -1053,8 +1032,7 @@ standards:
   licenseUrl: https://www.genenames.org/about/license/
   updateFrequency: Twice weekly (Tuesday and Friday), with monthly and quarterly archived snapshots.
   selectionStatus: SELECTED
-  harmonizationTasks:
-  conformsToUrls: 
+   conformsToUrls: 
   alignedCategories:
   - GENETIC_TESTING
   - SPECIALIST_FINDINGS

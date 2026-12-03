@@ -95,8 +95,7 @@ dataCategories:
   categorical: true
   proposedStandards:
   - RXNORM
-  - DRUGBANK
-  - CHEMBL
+  - DrugBank
 
 - id: PATIENT_REPORTED_OUTCOMES
   name: Patient Reported Outcomes

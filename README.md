@@ -89,24 +89,24 @@ The YAML files under `src/data` are the source of truth. Edit them directly.
 
 ### Standard entries
 
-| Group | Fields |
-| ----- | ------ |
-| Identity | `id`, `abbreviation`, `name`, `bioregistryPrefix`, `standardType` |
-| Access methods | `directDownloadAccess`, `downloadApiAccess`, `webBrowserAccess` (true/false) |
-| Download | `directDownloadUrls`, `authenticationRequired`, `authenticationType`, `releaseApiUrls`, `downloadApiUrls`, `versionSelectionMethod` |
+Every entry in `standards_registry.yaml` lists its fields in this order. Leave out
+any field that does not apply.
+
+| Group | Fields  |
+| ----- | ------- |
+| Identity | `id`, `abbreviation`, `name`, `bioregistryPrefix` `standardType` |
+| Access methods  | `directDownloadAccess`, `downloadApiAccess`(true/false) |
+| Download  | `directDownloadUrls`, `authenticationRequired`, `authenticationType`, `releaseApiUrls`, `downloadApiUrls`, `versionSelectionMethod` |
 | Formats and links | `dataFormats`, `otherUrls` (homepage first, then documentation) |
 | Licensing and release | `accessRequirements`, `license` (SPDX), `licenseUrl`, `updateFrequency`, `releaseVersion`, `releaseDate` (YYYY-MM-DD) |
-| Standard Relevance | `selectionStatus`, `harmonizationTasks`, `conformsToUrls`, `alignedCategories`, `coveredDomains` |
+| Standard Relevance  | `selectionStatus`, `harmonizationTasks`, `conformsToUrls`, `alignedCategories`, `coveredDomains` |
 | Notes | `notes`, `comments` |
 
-`standardType` is one of `ONTOLOGY`, `CLINICAL_TERMINOLOGY`, `CLASSIFICATION`,
-`NOMENCLATURE`, `UNIT_STANDARD`, `DATABASE`, `COMMON_DATA_MODEL` or
-`EXCHANGE_SCHEMA`.
+`standardType` is one of `ONTOLOGY`, `CLINICAL_TERMINOLOGY`, `CLASSIFICATION`, `NOMENCLATURE`, `UNIT_STANDARD`, `DATABASE`, `COMMON_DATA_MODEL` or `EXCHANGE_SCHEMA`.
 
-`selectionStatus` is `SELECTED` or `UNDER_CONSIDERATION`. `harmonizationTasks`
-lists any of `SCHEMA_RECOMMENDATION`, `CDE_RECOMMENDATION`,
-`VALUE_STANDARDIZATION` and `SCHEMA_ALIGNMENT_AND_TRANSFORMATION`. After editing
-the registry, run `python scripts/build_standards_table.py` to regenerate
+`selectionStatus` is `SELECTED` or `UNDER_CONSIDERATION`. 
+
+After editing the registry, run `python scripts/build_standards_table.py` to regenerate
 `standards_table.md`; CI fails if the table is out of date.
 
 ### Download fields
@@ -117,11 +117,11 @@ Using MONDO as the example:
 | Field | Purpose |
 | ----- | ------- |
 | `directDownloadUrls` | Persistent URLs resolving to the latest MONDO ontology files. |
-| `releaseApiUrls` | Discover available releases, version identifiers, publication dates, and release assets. |
-| `downloadApiUrls` | Retrieve a selected GitHub release asset using its dynamically discovered `asset_id`. |
-| `authenticationRequired` | Whether downloading needs credentials. Absent means not yet checked. |
-| `authenticationType` | The credential needed: `API_KEY` or `ACCOUNT_LOGIN`. |
-| `versionSelectionMethod` | How to find the current or a chosen release, such as `RELEASE_API` or `GITHUB_RELEASES`. `NOT_VERIFIED` means no release source is confirmed yet, so downloads should not be automated. |
+| `releaseApiUrls`| Discover available releases, version identifiers, publication dates, and release assets. |
+| `downloadApiUrls` | Retrieve a selected GitHub release asset using its dynamically discovered `asset_id`. Note: These are URI templates; before request, fill `{asset_id}` with the numberic ID from the `releaseApiUrls` response, or `{tag}` with the chosen release's tag name.|
+| `authenticationRequired`| Whether downloading needs credentials. Absent means not yet checked. |
+| `authenticationType` | The credential needed: `API_KEY` or `ACCOUNT_LOGIN`.  |
+| `versionSelectionMethod` | How to find the current or a chosen release, such as `RELEASE_API` or `GITHUB_RELEASES` `NOT_VERIFIED` means no release source is confirmed yet, so downloads should not be automated. Source is confirmed yet, so downloads should not automated. |
 
 ### Standard Relevance & Links to Model
 
@@ -143,10 +143,6 @@ linkml-lint --config .linkml-lint.yaml schema/standards.yaml
 python scripts/merge_data.py src/data > /tmp/catalog.yaml
 linkml validate -s schema/standards.yaml -C StandardsCatalog /tmp/catalog.yaml # the data
 ```
-
-> Note: The data check currently reports six errors: the `downloadApiUrls` of HPO, DOID,
-MONDO, MAxO, DUO and DPV contain placeholders (`{asset_id}`, `{tag}`), which are
-not valid URIs. These should be updated when version selection is better defined by the group.
 
 ## Funding
 

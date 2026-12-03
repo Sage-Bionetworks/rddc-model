@@ -1,3 +1,5 @@
+__pycache__/
+
 # review copy of the infrastructure plan; the Google Doc is the source
 *.docx
 __pycache__/

@@ -98,7 +98,7 @@ classes:
       - id
       - name
 
-  # --- Standards ("Ontology Sources", "Ontology Allignments", "Ontology Coverage")
+  # --- Standards ("Ontology Sources", "Ontology Alignments", "Ontology Coverage")
   StandardEntry:
     is_a: NamedThing
     slots:
@@ -106,8 +106,8 @@ classes:
       - comments
     description: >-
       Catalog entry for an ontology, terminology, database, nomenclature or
-      exchange standard. Not the same as the processing rules' Standard
-      (processing.yaml), which is a conformsTo target; conformsToUrls links the two.
+      exchange standard. conformsToUrls holds the URLs a sidecar file set's
+      conformsTo uses for it.
     slot_usage:
       name:
         description: Full name of the standard.
@@ -176,10 +176,13 @@ classes:
         slot_uri: dcat:endpointURL
         description: Endpoints of an API that lists the available releases.
       downloadApiUrls:
-        range: uri
+        range: string
         multivalued: true
-        slot_uri: dcat:endpointURL
-        description: Endpoints of an API that delivers release files.
+        description: >-
+          Endpoints of an API that delivers release files, written as RFC 6570
+          URI templates: a variable such as {asset_id} or {tag} is filled in 
+          from the relase found within versionSelectionMethod. Not typed as uri, 
+          since a template is not a valid URI until it is expanded.
       versionSelectionMethod:
         range: VersionSelectionMethodEnum
         description: How to find the current (or a chosen) release.
@@ -219,10 +222,6 @@ classes:
         description: >-
           Whether the standard has been selected for harmonization development
           or is still under consideration. Empty where not yet decided.
-      harmonizationTasks:
-        range: HarmonizationTaskEnum
-        multivalued: true
-        description: The harmonization tasks this standard supports.
       conformsToUrls:
         range: uri
         multivalued: true
@@ -236,7 +235,7 @@ classes:
         multivalued: true
         description: >-
           Data categories this standard can represent or annotate
-          (Ontology Allignments sheet; one tick per column).
+          (Ontology Alignments sheet; one tick per column).
       coveredDomains:
         range: CoverageDomain
         multivalued: true
@@ -323,22 +322,6 @@ enums:
       UNDER_CONSIDERATION:
         title: Under consideration
         description: Being evaluated; not yet chosen.
-
-  HarmonizationTaskEnum:
-    description: The harmonization tasks a standard can support.
-    permissible_values:
-      SCHEMA_RECOMMENDATION:
-        title: Schema recommendation
-        description: Recommending a target schema or data model for incoming data.
-      CDE_RECOMMENDATION:
-        title: Entity or Common Data Element (CDE) recommendation
-        description: Recommending entities or common data elements for incoming fields.
-      VALUE_STANDARDIZATION:
-        title: Value standardization
-        description: Mapping field values to codes or terms of the standard.
-      SCHEMA_ALIGNMENT_AND_TRANSFORMATION:
-        title: Schema alignment and transformation
-        description: Aligning a source schema to a target and transforming the data.
 
   AuthenticationTypeEnum:
     description: Credentials needed to download a standard's release files.
