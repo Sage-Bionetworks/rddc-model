@@ -17,8 +17,7 @@ RDDC fields use camelCase in the `rddc:` namespace.
 (ontologies, terminologies, classifications, data models and exchange schemas)
 considered for incoming RDDC clinical data. For each standard it records where it
 comes from, how its files can be downloaded automatically, how it is licensed and
-released, and which data categories and coverage domains it can represent. The
-content was first converted from the "RAPID Ontology Exploration" workbook.
+released, and which data categories and coverage domains it can represent.
 
 | Path | What |
 | --- | --- |

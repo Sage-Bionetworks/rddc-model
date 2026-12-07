@@ -7,8 +7,7 @@ description: >-
   models and exchange schemas) considered for incoming Rare Disease Data
   Commons (RDDC) clinical data: where each standard comes from, how it is
   licensed and released, and which data categories and coverage domains it can
-  represent. Converted from the "RAPID Ontology Exploration" workbook. Coverage
-  is indicative, not a verified application implementation.
+  represent. Coverage is indicative, not a verified application implementation.
 
 license: https://creativecommons.org/publicdomain/zero/1.0/
 
