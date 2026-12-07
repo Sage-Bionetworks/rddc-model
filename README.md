@@ -34,7 +34,7 @@ released, and which data categories and coverage domains it can represent.
 | `site/slides.html` | Standalone ten-slide presentation on Croissant and the RDDC sidecar |
 | `scripts/` | Context builder, example and data file checkers, class annotation checker, version checker, enum generator and site builder |
 | `schema/standards.yaml` | LinkML schema for the registry. The root class is `StandardsCatalog` |
-| `src/data/standards_registry.yaml` | One `StandardEntry` per standard (21: SNOMED CT, HPO, LOINC, MONDO, ...) |
+| `src/data/standards_registry.yaml` | One `StandardEntry` per standard (26: SNOMED CT, HPO, LOINC, MONDO, ...) |
 | `src/data/data_categories.yaml` | One `DataCategory` per kind of incoming data (22), with the standards proposed for it |
 | `src/data/coverage_domains.yaml` | The 46 `CoverageDomain`s, each in one of 7 domain groups |
 | `scripts/merge_data.py` | Merges the data files into one `StandardsCatalog` document for validation |
@@ -94,7 +94,7 @@ any field that does not apply.
 
 | Group | Fields  |
 | ----- | ------- |
-| Identity | `id`, `abbreviation`, `name`, `bioregistryPrefix` `standardType` |
+| Identity | `id`, `abbreviation`, `name`, `bioregistryPrefix`, `standardType` |
 | Access methods  | `directDownloadAccess`, `downloadApiAccess`(true/false) |
 | Download  | `directDownloadUrls`, `authenticationRequired`, `authenticationType`, `releaseApiUrls`, `downloadApiUrls`, `versionSelectionMethod` |
 | Formats and links | `dataFormats`, `otherUrls` (homepage first, then documentation) |
@@ -118,10 +118,10 @@ Using MONDO as the example:
 | ----- | ------- |
 | `directDownloadUrls` | Persistent URLs resolving to the latest MONDO ontology files. |
 | `releaseApiUrls`| Discover available releases, version identifiers, publication dates, and release assets. |
-| `downloadApiUrls` | Retrieve a selected GitHub release asset using its dynamically discovered `asset_id`. Note: These are URI templates; before request, fill `{asset_id}` with the numberic ID from the `releaseApiUrls` response, or `{tag}` with the chosen release's tag name.|
+| `downloadApiUrls` | Retrieve a selected GitHub release asset using its dynamically discovered `asset_id`. Note: These are URI templates; before making a request, fill `{asset_id}` with the numeric ID from the `releaseApiUrls` response, or `{tag}` with the chosen release's tag name.|
 | `authenticationRequired`| Whether downloading needs credentials. Absent means not yet checked. |
 | `authenticationType` | The credential needed: `API_KEY` or `ACCOUNT_LOGIN`.  |
-| `versionSelectionMethod` | How to find the current or a chosen release, such as `RELEASE_API` or `GITHUB_RELEASES` `NOT_VERIFIED` means no release source is confirmed yet, so downloads should not be automated. Source is confirmed yet, so downloads should not automated. |
+| `versionSelectionMethod` | How to find the current or a chosen release, such as `RELEASE_API` or `GITHUB_RELEASES`. `NOT_VERIFIED` means no release source is confirmed yet, so downloads should not be automated. |
 
 ### Standard Relevance & Links to Model
 
