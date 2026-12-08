@@ -1,4 +1,4 @@
-.PHONY: schema context check lint enums site
+.PHONY: schema context check data lint enums site
 
 SCHEMA=schema/rddc_sidecar.yaml
 # Interpreter with mlcroissant installed, for the Croissant half of `make check`.
@@ -21,6 +21,14 @@ check:
 	python3 scripts/check_data_files.py schema/data.yaml
 	$(CROISSANT_PY) scripts/check_examples.py
 	python3 scripts/check_version.py
+
+# The catalog data: src/data/*.yaml merged into one StandardsCatalog document,
+# validated, and checked for references to standards, categories or domains that don't exist.
+CATALOG?=/tmp/rddc-catalog.yaml
+data:
+	python3 scripts/merge_data.py src/data > $(CATALOG)
+	linkml validate -s schema/standards.yaml -C StandardsCatalog $(CATALOG)
+	python3 scripts/check_references.py $(CATALOG)
 
 lint:
 	linkml-lint --config .linkml-lint.yaml header.yaml
