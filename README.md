@@ -99,7 +99,7 @@ any field that does not apply.
 | Download  | `directDownloadUrls`, `authenticationRequired`, `authenticationType`, `releaseApiUrls`, `downloadApiUrls`, `versionSelectionMethod` |
 | Formats and links | `dataFormats`, `otherUrls` (homepage first, then documentation) |
 | Licensing and release | `accessRequirements`, `license` (SPDX), `licenseUrl`, `updateFrequency`, `releaseVersion`, `releaseDate` (YYYY-MM-DD) |
-| Standard Relevance  | `selectionStatus`, `harmonizationTasks`, `conformsToUrls`, `alignedCategories`, `coveredDomains` |
+| Standard Relevance  | `selectionStatus`, `conformsToUrls`, `alignedCategories`, `coveredDomains` |
 | Notes | `notes`, `comments` |
 
 `standardType` is one of `ONTOLOGY`, `CLINICAL_TERMINOLOGY`, `CLASSIFICATION`, `NOMENCLATURE`, `UNIT_STANDARD`, `DATABASE`, `COMMON_DATA_MODEL` or `EXCHANGE_SCHEMA`.
@@ -133,8 +133,8 @@ Using MONDO as the example:
   domains. When you rename or remove one, update the files that refer to it too:
   `make data` (`scripts/check_references.py`) fails on a reference to an id
   that doesn't exist.
-- Prefix names and URIs (`SNOMEDCT`, `LOINC`, `ORPHA`, `CHEMBL.COMPOUND`, `sc`, `dct`, ...)
-  match `header.yaml`.
+- Prefix names and URIs (`SNOMEDCT`, `LOINC`, `ORPHA`, `CHEMBL.COMPOUND`, ...) match
+  `header.yaml`, except `sc` and `dct`, which follow Croissant as the sidecar does.
 
 ### Check
 

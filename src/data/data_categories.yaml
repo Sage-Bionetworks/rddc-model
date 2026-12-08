@@ -96,6 +96,8 @@ dataCategories:
   proposedStandards:
   - RXNORM
   - DRUGBANK
+  notes:
+  - The workbook also proposed ChEMBL for this category; it has no registry entry yet.
 
 - id: PATIENT_REPORTED_OUTCOMES
   name: Patient Reported Outcomes

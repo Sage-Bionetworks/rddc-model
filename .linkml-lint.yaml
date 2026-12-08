@@ -14,4 +14,3 @@ rules:
     # dct: purl.org/dc/terms/), which differ from LinkML's canonical map.
     # The context builder relies on these names matching Croissant's context.
     level: disabled
-    

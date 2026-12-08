@@ -32,10 +32,10 @@ prefixes:
   fhir: "http://hl7.org/fhir/"
 
   # Clinical terminologies
-  SNOMEDCT: "http://snomed.info/id/"
+  SNOMEDCT: "http://identifiers.org/snomedct/"
   LOINC: "https://loinc.org/"
-  ICD10CM: "http://purl.bioontology.org/ontology/ICD10CM/"
-  UCUM: "http://unitsofmeasure.org/"
+  ICD10CM: "https://icd.codes/icd10cm/"
+  UCUM: "https://units-of-measurement.org/"
 
   # Phenotype, disease, medical action and data use ontologies
   HP: "http://purl.obolibrary.org/obo/HP_"
@@ -48,13 +48,13 @@ prefixes:
 
   # Medications
   RXNORM: "http://purl.bioontology.org/ontology/RXNORM/"
-  DRUGBANK: "http://identifiers.org/drugbank:"
-  CHEMBL.COMPOUND: "http://identifiers.org/chembl.compound:"
+  DRUGBANK: "http://identifiers.org/drugbank/"
+  CHEMBL.COMPOUND: "http://identifiers.org/chembl.compound/"
 
   # Genomic variation
   SO: "http://purl.obolibrary.org/obo/SO_"
-  OMIM: "https://omim.org/entry/"
-  HGNC: "https://identifiers.org/hgnc:"
+  OMIM: "http://identifiers.org/mim/"
+  HGNC: "http://identifiers.org/hgnc/"
 
 default_prefix: rddc
 default_range: string
@@ -180,7 +180,7 @@ classes:
         description: >-
           Endpoints of an API that delivers release files, written as RFC 6570
           URI templates: a variable such as {asset_id} or {tag} is filled in 
-          from the relase found within versionSelectionMethod. Not typed as uri, 
+          from the release found within versionSelectionMethod. Not typed as uri,
           since a template is not a valid URI until it is expanded.
       versionSelectionMethod:
         range: VersionSelectionMethodEnum

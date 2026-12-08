@@ -47,4 +47,3 @@ emit_prefixes:
   - skos
 imports:
   - linkml:types
-  
