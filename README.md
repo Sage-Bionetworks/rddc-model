@@ -62,6 +62,10 @@ The `rddc-sidecar` validator checks rules beyond JSON Schema: unique `@id`s
 and subject identities, valid references, required subjects, no data files in
 withdrawal or restriction batches, and the allowed `conformsTo` values.
 
+CI builds the documentation site on every run and, when `main` passes every
+check, deploys it to GitHub Pages at
+<https://sage-bionetworks.github.io/rddc-model/>.
+
 CI publishes the generated JSON Schemas, SHACL shapes and JSON-LD context as a
 workflow artifact on every run and attaches them to the GitHub release of a
 `v<major>.<minor>.<patch>` tag.
