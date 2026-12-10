@@ -1,4 +1,4 @@
-.PHONY: schema context check data mappings lint enums site
+.PHONY: schema context check data mappings mappings-sql lint enums site
 
 SCHEMA=schema/rddc_sidecar.yaml
 # Interpreter with mlcroissant installed, for the Croissant half of `make check`.
@@ -33,6 +33,13 @@ data:
 # Example mapping sets against the MappingSet class (rules included).
 mappings:
 	for f in examples/mappings/*.yaml; do linkml validate -s schema/mappings.yaml -C MappingSet $$f || exit 1; done
+
+# The mapping schema as Postgres tables: the LinkML SQL generator's Postgres DDL, the
+# example mapping sets written and read back, and rows the DDL must reject. Needs a
+# Postgres server and psycopg2-binary; the check works in its own Postgres schema and drops it.
+MAPPINGS_DATABASE_URL?=postgresql+psycopg2://postgres:postgres@localhost:5432/postgres
+mappings-sql:
+	MAPPINGS_DATABASE_URL="$(MAPPINGS_DATABASE_URL)" python3 scripts/check_mappings_sql.py
 
 lint:
 	linkml-lint --config .linkml-lint.yaml header.yaml

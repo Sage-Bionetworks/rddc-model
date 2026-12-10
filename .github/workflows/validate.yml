@@ -13,6 +13,19 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      # For the mapping schema's Postgres check (make mappings-sql).
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -20,9 +33,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install LinkML and mlcroissant
+      - name: Install LinkML, mlcroissant and the Postgres driver
         # mlcroissant 1.1.1 is the version schema/croissant-1.1-context.json is vendored from.
-        run: pip install "linkml==1.11.1" "mlcroissant==1.1.1"
+        run: pip install "linkml==1.11.1" "mlcroissant==1.1.1" "psycopg2-binary==2.9.13"
 
       - name: Collect schema files
         id: files
@@ -95,6 +108,9 @@ jobs:
 
       - name: Check the example mapping sets against the MappingSet class
         run: make mappings
+
+      - name: Check the mapping schema as Postgres tables (LinkML SQL generator DDL, examples written and read back, rejected rows)
+        run: make mappings-sql
 
       - name: Check standards_table.md is up to date
         run: python scripts/build_standards_table.py --check
