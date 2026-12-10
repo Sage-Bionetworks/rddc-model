@@ -14,9 +14,10 @@ description: >-
   The released table the OMOP ETL reads is OHDSI's own source_to_concept_map,
   so it is not redefined here. The release build
   (sql/release_source_to_concept_map.sql) writes one row per approved or
-  retired record that has an OMOP target, leaving out the curation fields
-  (predicate, confidence, author, reviewer, justification, status, tool). Each
-  slot that carries over names its column in the releasedAs annotation. Two
+  retired exactMatch or broadMatch record that has an OMOP target, leaving out
+  the curation fields (predicate, confidence, author, reviewer, justification,
+  status, tool). Each slot that carries over names its column in the
+  releasedAs annotation, and its length limit is that column's. Two
   columns are derived rather than copied: source_concept_id is 0 unless the
   source code has a local 2-billion concept (no slot records one yet, so the
   release writes 0), and invalid_reason is null for an approved record, "U" for
@@ -82,16 +83,21 @@ classes:
       # --- Source
       sourceCode:
         required: true
+        pattern: "^.{1,50}$"
         slot_uri: sssom:subject_id
-        description: The source code being mapped, as it appears in the source data.
+        description: >-
+          The source code being mapped, as it appears in the source data. At
+          most 50 characters, the length of source_to_concept_map.source_code.
         annotations:
           releasedAs: source_to_concept_map.source_code
       sourceVocabulary:
         required: true
         slot_uri: sssom:subject_source
+        pattern: "^.{1,20}$"
         description: >-
           The vocabulary the source code belongs to. For a local code, the
-          local vocabulary's id (e.g. NFDP_DIAGNOSIS).
+          local vocabulary's id (e.g. NFDP_DIAGNOSIS). At most 20 characters,
+          the length of source_to_concept_map.source_vocabulary_id.
         annotations:
           releasedAs: source_to_concept_map.source_vocabulary_id
       sourceVocabularyVersion:
@@ -100,7 +106,10 @@ classes:
         description: Release of the source vocabulary the code was taken from.
       sourceLabel:
         slot_uri: sssom:subject_label
-        description: Label of the source code.
+        pattern: "^.{1,255}$"
+        description: >-
+          Label of the source code. At most 255 characters, the length of
+          source_to_concept_map.source_code_description.
         annotations:
           releasedAs: source_to_concept_map.source_code_description
 
@@ -109,7 +118,11 @@ classes:
         required: true
         range: MappingPredicateEnum
         slot_uri: sssom:predicate_id
-        description: How the source relates to the target.
+        description: >-
+          How the source relates to the target. Only exactMatch and broadMatch
+          are released to source_to_concept_map: a narrowMatch would record the
+          source as something more specific than it is, and closeMatch and
+          relatedMatch are not mappings to use in place of the source.
       predicateModifier:
         range: PredicateModifierEnum
         slot_uri: sssom:predicate_modifier
@@ -127,9 +140,11 @@ classes:
       targetVocabulary:
         required: true
         slot_uri: sssom:object_source
+        pattern: "^.{1,20}$"
         description: >-
           The target vocabulary. For an OMOP target, the OHDSI vocabulary_id
-          (e.g. SNOMED).
+          (e.g. SNOMED). At most 20 characters, the length of
+          source_to_concept_map.target_vocabulary_id.
         annotations:
           releasedAs: source_to_concept_map.target_vocabulary_id
       targetVocabularyVersion:
@@ -242,6 +257,21 @@ classes:
         postconditions:
           slot_conditions:
             athenaRelease:
+              required: true
+      - description: >-
+          An approved or retired OMOP mapping has a start date, which
+          source_to_concept_map requires.
+        preconditions:
+          slot_conditions:
+            status:
+              any_of:
+                - equals_string: APPROVED
+                - equals_string: RETIRED
+            targetConceptId:
+              required: true
+        postconditions:
+          slot_conditions:
+            validFrom:
               required: true
       - description: A tool or model is recorded with its version.
         preconditions:

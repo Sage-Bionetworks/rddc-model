@@ -54,7 +54,7 @@ make schema     # JSON-LD context (also refreshed in examples/), then JSON Schem
 make check      # examples and data file objects against the JSON Schemas, plus must-fail mutations
 make check CROISSANT_PY=/path/to/python-with-mlcroissant   # also Croissant validation
 make lint       # linkml-lint, plus the class annotation check
-make mappings   # example mapping sets against the MappingSet class
+make mappings   # example mapping sets and release cases against the MappingSet class, plus must-fail mutations
 make mappings-sql   # the mapping schema as Postgres tables and the release into OHDSI's source_to_concept_map (needs a Postgres server and psycopg2-binary; set MAPPINGS_DATABASE_URL)
 make enums      # regenerate the FHIR resource type and OMOP table enums from HL7 and OHDSI
 make site       # documentation and slides into site/dist (checks the recipes and data file examples first; CI builds it too)

@@ -6,9 +6,11 @@
 -- Postgres. The placeholders follow OHDSI's SqlRender convention; replace them
 -- before running.
 --
--- Released: APPROVED and RETIRED records with an OMOP target (targetConceptId set).
--- Not released: CANDIDATE, REVIEWED and REJECTED records, records without
--- targetConceptId, and any record with predicateModifier Not. The curation fields
+-- Released: APPROVED and RETIRED exactMatch and broadMatch records with an OMOP
+-- target (targetConceptId set). Not released: CANDIDATE, REVIEWED and REJECTED
+-- records, records without targetConceptId, narrowMatch, closeMatch and
+-- relatedMatch records (a narrowMatch would record the source as something more
+-- specific than it is), and any record with predicateModifier Not. The curation fields
 -- (predicate, confidence, author, reviewer, justification, status, tool) are left out.
 --
 -- A column copied from a slot is the one the slot's releasedAs annotation names;
@@ -18,8 +20,9 @@
 --   invalid_reason     null for APPROVED; U for RETIRED with replacedBy, D without.
 --
 -- OHDSI's NOT NULL columns and varchar lengths apply, so the insert fails, rather
--- than dropping the record, if a released record has no validFrom or a code or
--- vocabulary id longer than the column allows.
+-- than dropping the record, if a released record has no validFrom or a code,
+-- vocabulary id or label longer than the column allows. The schema's rules and
+-- patterns keep such records out; this is the backstop.
 
 INSERT INTO @cdmDatabaseSchema.source_to_concept_map (
   source_code,
@@ -44,5 +47,6 @@ SELECT
   CASE WHEN r.status = 'RETIRED' THEN CASE WHEN r."replacedBy" IS NULL THEN 'D' ELSE 'U' END END AS invalid_reason
 FROM @mappingDatabaseSchema."MappingRecord" AS r
 WHERE r.status IN ('APPROVED', 'RETIRED')
+  AND r.predicate IN ('skos:exactMatch', 'skos:broadMatch')
   AND r."targetConceptId" IS NOT NULL
   AND r."predicateModifier" IS NULL;

@@ -23,7 +23,8 @@ The checks:
 
   1. The release query copies each slot into the column its releasedAs annotation
      names, writes every column of OHDSI's table, and lists the columns in the same
-     order in its INSERT and its SELECT.
+     order in its INSERT and its SELECT. A slot released into a varchar(N) column
+     has the pattern ^.{1,N}$, so the schema's length limits are OHDSI's.
   2. Each example mapping set in examples/mappings is written through LinkML's SQL
      store, read back and compared with the example; then the release must load it
      into source_to_concept_map.
@@ -109,6 +110,7 @@ RELEASE_FAILS = [
     ("a source code longer than 50 characters", {"sourceCode": "x" * 51}),
     ("a source vocabulary id longer than 20 characters", {"sourceVocabulary": "X" * 21}),
     ("a target vocabulary id longer than 20 characters", {"targetVocabulary": "X" * 21}),
+    ("a source label longer than 255 characters", {"sourceLabel": "x" * 256}),
 ]
 
 
@@ -137,7 +139,7 @@ def render(sql):
     return sql.replace("@cdmDatabaseSchema", CDM_DB).replace("@mappingDatabaseSchema", MAPPING_DB)
 
 
-def check_release_query(release_sql, ohdsi_columns, sv):
+def check_release_query(release_sql, table_ddl, ohdsi_columns, sv):
     """Check 1: the query against OHDSI's columns and the schema's releasedAs annotations."""
     failures = []
     insert = re.search(r"INSERT INTO \S+ \((.*?)\)\s*SELECT", release_sql, re.S)
@@ -158,6 +160,7 @@ def check_release_query(release_sql, ohdsi_columns, sv):
         failures.append(f"release query writes {inserted}; OHDSI's source_to_concept_map has {ohdsi_columns}")
     if inserted != selected:
         failures.append(f"release query: INSERT lists {inserted} but SELECT gives {selected}")
+    varchar_lengths = dict(re.findall(r"^\s*(\w+)\s+varchar\((\d+)\)", table_ddl, re.M))
     for slot in sv.class_induced_slots("MappingRecord"):
         released_as = getattr(slot.annotations, "releasedAs", None)
         if released_as is None:
@@ -167,6 +170,11 @@ def check_release_query(release_sql, ohdsi_columns, sv):
             failures.append(f"{slot.name}: releasedAs {released_as.value} is not a source_to_concept_map column")
         elif slot.name not in slots_by_column.get(column, set()):
             failures.append(f"{slot.name}: releasedAs {released_as.value}, but the release query does not copy it there")
+        if column in varchar_lengths and slot.pattern != f"^.{{1,{varchar_lengths[column]}}}$":
+            failures.append(
+                f"{slot.name}: pattern {slot.pattern!r}, but {column} is varchar({varchar_lengths[column]}); "
+                f"expected '^.{{1,{varchar_lengths[column]}}}$'"
+            )
     return failures
 
 
@@ -212,9 +220,9 @@ def main():
     with open(RELEASE_SQL, encoding="utf-8") as f:
         release_sql = f.read()
 
-    failures = check_release_query(release_sql, ohdsi_columns, sv)
+    failures = check_release_query(release_sql, table_ddl, ohdsi_columns, sv)
     if not failures:
-        print("ok  release query matches OHDSI's columns and the releasedAs annotations")
+        print("ok  release query and length limits match OHDSI's columns and the releasedAs annotations")
 
     admin = create_engine(url)
     engine = create_engine(url, connect_args={"options": f"-csearch_path={MAPPING_DB}"})

@@ -64,6 +64,58 @@ mappings:
     validFrom: "2027-01-01"
     validTo: "2027-06-30"
 
+  # Approved broadMatch: released like an exactMatch.
+  - id: case-approved-broad
+    sourceCode: nf1_plexiform
+    sourceVocabulary: NFDP_DIAGNOSIS
+    sourceLabel: NF1 with plexiform neurofibroma
+    predicate: skos:broadMatch
+    targetCode: "92824003"
+    targetVocabulary: SNOMED
+    targetConceptId: 377252
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: APPROVED
+    validFrom: "2027-01-01"
+
+  # Approved narrowMatch, closeMatch and relatedMatch: not released.
+  - id: case-approved-narrow
+    sourceCode: neurocutaneous
+    sourceVocabulary: NFDP_DIAGNOSIS
+    sourceLabel: Neurocutaneous syndrome
+    predicate: skos:narrowMatch
+    targetCode: "92824003"
+    targetVocabulary: SNOMED
+    targetConceptId: 377252
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: APPROVED
+    validFrom: "2027-01-01"
+
+  - id: case-approved-close
+    sourceCode: nf_type_1
+    sourceVocabulary: NFDP_DIAGNOSIS
+    predicate: skos:closeMatch
+    targetCode: "92824003"
+    targetVocabulary: SNOMED
+    targetConceptId: 377252
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: APPROVED
+    validFrom: "2027-01-01"
+
+  - id: case-approved-related
+    sourceCode: nf_family_history
+    sourceVocabulary: NFDP_DIAGNOSIS
+    predicate: skos:relatedMatch
+    targetCode: "92824003"
+    targetVocabulary: SNOMED
+    targetConceptId: 377252
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: APPROVED
+    validFrom: "2027-01-01"
+
   # Rejected (a Not row): not released.
   - id: case-rejected
     sourceCode: nf1_dx

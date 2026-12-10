@@ -30,9 +30,10 @@ data:
 	linkml validate -s schema/standards.yaml -C StandardsCatalog $(CATALOG)
 	python3 scripts/check_references.py $(CATALOG)
 
-# Example mapping sets and the release cases against the MappingSet class (rules included).
+# Example mapping sets and the release cases against the MappingSet class (rules and
+# patterns included), plus mutations of the release cases that must fail or pass.
 mappings:
-	for f in examples/mappings/*.yaml tests/mappings/*.yaml; do linkml validate -s schema/mappings.yaml -C MappingSet $$f || exit 1; done
+	python3 scripts/check_mappings.py
 
 # The mapping schema as Postgres tables (the LinkML SQL generator's Postgres DDL), and the
 # release query sql/release_source_to_concept_map.sql into OHDSI's own source_to_concept_map
