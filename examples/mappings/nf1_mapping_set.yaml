@@ -1,0 +1,60 @@
+# Example mapping set: an approved NF1 diagnosis mapping to SNOMED CT, a
+# rejected match kept as a Not row, and a candidate with an HPO target. The local
+# codes, vocabulary, dates and ORCIDs are illustrative. The OMOP fields
+# (targetConceptId, athenaRelease) are left out until the concept_id for SNOMED CT
+# 92824003 is read from the pinned Athena release.
+mappingSetId: https://w3id.org/rddc/mappings/nfdp-diagnosis
+title: NF Data Portal diagnoses
+mappings:
+  - id: nfdp-dx-0001
+    sourceCode: nf1_dx
+    sourceVocabulary: NFDP_DIAGNOSIS
+    sourceVocabularyVersion: "2026-11"
+    sourceLabel: NF1
+    predicate: skos:exactMatch
+    targetCode: "92824003"
+    targetVocabulary: SNOMED
+    targetVocabularyVersion: SNOMED CT US 20260901
+    targetLabel: Neurofibromatosis type 1
+    confidence: 0.97
+    justification: semapv:MachineLearningBasedMatching
+    mappingTool: Netrias model
+    mappingToolVersion: 1.4.0
+    reviewer:
+      - ORCID:0000-0000-0000-0000
+    status: APPROVED
+    validFrom: "2027-01-01"
+
+  - id: nfdp-dx-0002
+    sourceCode: nf1_dx
+    sourceVocabulary: NFDP_DIAGNOSIS
+    sourceVocabularyVersion: "2026-11"
+    sourceLabel: NF1
+    predicate: skos:exactMatch
+    predicateModifier: Not
+    targetCode: "19133005"
+    targetVocabulary: SNOMED
+    targetVocabularyVersion: SNOMED CT US 20260901
+    targetLabel: Neurofibromatosis syndrome
+    confidence: 0.62
+    justification: semapv:MachineLearningBasedMatching
+    mappingTool: Netrias model
+    mappingToolVersion: 1.4.0
+    reviewer:
+      - ORCID:0000-0000-0000-0000
+    status: REJECTED
+
+  - id: nfdp-dx-0003
+    sourceCode: cafe_au_lait
+    sourceVocabulary: NFDP_DIAGNOSIS
+    sourceVocabularyVersion: "2026-11"
+    sourceLabel: Cafe-au-lait spots
+    predicate: skos:exactMatch
+    targetCode: HP:0000957
+    targetVocabulary: HP
+    targetVocabularyVersion: "2026-06-23"
+    targetLabel: Cafe-au-lait spot
+    justification: semapv:ManualMappingCuration
+    author:
+      - ORCID:0000-0000-0000-0000
+    status: CANDIDATE

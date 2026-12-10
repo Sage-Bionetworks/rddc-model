@@ -24,6 +24,8 @@ released, and which data categories and coverage domains it can represent.
 | `schema/rddc_sidecar.yaml` | LinkML module for the sidecar and the per-source descriptor (schema version 0.1.0) |
 | `schema/data.yaml` | LinkML module with the file classes: `FileObject`, with the fields every file has (`contentUrl`, `contentSize`, `encodingFormat`, `md5`), and the data file classes (`DataFile` and subclasses) with their class annotations: `modality`, `structure`, `fileSetClass`, `biometric`, `identifying` and the sensitivity flags the class fixes |
 | `schema/core.yaml` | LinkML module with the shared identifier types, small supporting classes (references, external identifiers, extensions, sensitivity flags, value origins) and their slots, imported by the other two |
+| `schema/mappings.yaml` | LinkML module (`rddc-mappings`) for curated term mappings: a `MappingSet` of `MappingRecord`s, each a source code mapped to a target term with its evidence, review status and vocabulary versions. Slots follow SSSOM; OMOP fields are optional, and slots that carry over to OHDSI's `source_to_concept_map` name their column in a `releasedAs` annotation |
+| `examples/mappings/` | Example mapping sets, checked by `make mappings` |
 | `schema/croissant-1.1-context.json` | Croissant 1.1 JSON-LD context, vendored from mlcroissant 1.1.1 |
 | `schema/generated/rddc_sidecar.context.jsonld` | Sidecar JSON-LD context: Croissant's plus the RDDC terms |
 | `schema/generated/rddc_sidecar.schema.json` | Closed JSON Schema for the sidecar document |
@@ -50,6 +52,7 @@ make schema     # JSON-LD context (also refreshed in examples/), then JSON Schem
 make check      # examples and data file objects against the JSON Schemas, plus must-fail mutations
 make check CROISSANT_PY=/path/to/python-with-mlcroissant   # also Croissant validation
 make lint       # linkml-lint, plus the class annotation check
+make mappings   # example mapping sets against the MappingSet class
 make enums      # regenerate the FHIR resource type and OMOP table enums from HL7 and OHDSI
 make site       # documentation and slides into site/dist (checks the recipes and data file examples first; CI builds it too)
 ```

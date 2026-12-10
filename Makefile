@@ -1,4 +1,4 @@
-.PHONY: schema context check data lint enums site
+.PHONY: schema context check data mappings lint enums site
 
 SCHEMA=schema/rddc_sidecar.yaml
 # Interpreter with mlcroissant installed, for the Croissant half of `make check`.
@@ -30,11 +30,16 @@ data:
 	linkml validate -s schema/standards.yaml -C StandardsCatalog $(CATALOG)
 	python3 scripts/check_references.py $(CATALOG)
 
+# Example mapping sets against the MappingSet class (rules included).
+mappings:
+	for f in examples/mappings/*.yaml; do linkml validate -s schema/mappings.yaml -C MappingSet $$f || exit 1; done
+
 lint:
 	linkml-lint --config .linkml-lint.yaml header.yaml
 	linkml-lint --config .linkml-lint.yaml schema/core.yaml
 	linkml-lint --config .linkml-lint.yaml schema/data.yaml
 	linkml-lint --config .linkml-lint.yaml $(SCHEMA)
+	linkml-lint --config .linkml-lint.yaml schema/mappings.yaml
 	python3 scripts/check_structure.py schema/data.yaml
 
 # Documentation site into site/dist, including the data class pages; checks the

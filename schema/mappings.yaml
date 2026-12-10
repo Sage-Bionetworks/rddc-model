@@ -1,0 +1,315 @@
+id: https://w3id.org/rddc/mappings
+name: rddc-mappings
+title: RDDC curated term mappings
+version: 0.1.0
+description: >-
+  Curated term mappings for RDDC processing and harmonization: one record per
+  mapping from a source code to a target term, with its evidence, review status
+  and vocabulary versions. Slots follow SSSOM (Simple Standard for Sharing
+  Ontological Mappings) through slot_uri, so a mapping set exports to
+  SSSOM/TSV. Records are not OMOP-specific: a target can be any vocabulary
+  (SNOMED CT, HPO, MONDO, ...), and the OMOP fields (targetConceptId,
+  athenaRelease) are filled only for OMOP targets.
+
+  The released table the OMOP ETL reads is OHDSI's own source_to_concept_map,
+  so it is not redefined here. The release build writes one row per approved
+  record that has an OMOP target, leaving out the curation fields (predicate,
+  confidence, author, reviewer, justification, status, tool). Each slot that
+  carries over names its column in the releasedAs annotation. Two columns are
+  derived rather than copied: source_concept_id is 0 unless the source code has
+  a local 2-billion concept, and invalid_reason is null for an approved record,
+  "U" for a retired one with replacedBy and "D" for a retired one without.
+
+license: https://creativecommons.org/publicdomain/zero/1.0/
+
+prefixes:
+  rddc: https://w3id.org/rddc/vocab/
+  linkml: https://w3id.org/linkml/
+  sssom: https://w3id.org/sssom/
+  semapv: https://w3id.org/semapv/vocab/
+  skos: http://www.w3.org/2004/02/skos/core#
+  dct: http://purl.org/dc/terms/
+  owl: http://www.w3.org/2002/07/owl#
+  ORCID: https://orcid.org/
+
+default_prefix: rddc
+default_range: string
+
+imports:
+  - linkml:types
+
+# ---------------------------------------------------------------------------
+classes:
+
+  MappingSet:
+    tree_root: true
+    class_uri: sssom:MappingSet
+    description: >-
+      A set of curated mapping records, such as all mappings from one local
+      vocabulary. Exports to one SSSOM/TSV file.
+    attributes:
+      mappingSetId:
+        identifier: true
+        range: uri
+        slot_uri: sssom:mapping_set_id
+        description: Persistent identifier of the mapping set.
+      title:
+        slot_uri: dct:title
+        description: Short human-readable name of the mapping set.
+      mappings:
+        range: MappingRecord
+        multivalued: true
+        inlined_as_list: true
+        slot_uri: sssom:mappings
+        description: The mapping records in the set.
+
+  MappingRecord:
+    class_uri: sssom:Mapping
+    description: >-
+      One curated mapping from a source code to a target term, with its
+      evidence, review status, vocabulary versions and validity window.
+      Records are never deleted: a rejected match is kept with predicateModifier
+      Not so it is not proposed again, and a retired one points to its
+      successor through replacedBy.
+    attributes:
+      id:
+        identifier: true
+        slot_uri: sssom:record_id
+        description: Stable identifier of this mapping record.
+
+      # --- Source
+      sourceCode:
+        required: true
+        slot_uri: sssom:subject_id
+        description: The source code being mapped, as it appears in the source data.
+        annotations:
+          releasedAs: source_to_concept_map.source_code
+      sourceVocabulary:
+        required: true
+        slot_uri: sssom:subject_source
+        description: >-
+          The vocabulary the source code belongs to. For a local code, the
+          local vocabulary's id (e.g. NFDP_DIAGNOSIS).
+        annotations:
+          releasedAs: source_to_concept_map.source_vocabulary_id
+      sourceVocabularyVersion:
+        recommended: true
+        slot_uri: sssom:subject_source_version
+        description: Release of the source vocabulary the code was taken from.
+      sourceLabel:
+        slot_uri: sssom:subject_label
+        description: Label of the source code.
+        annotations:
+          releasedAs: source_to_concept_map.source_code_description
+
+      # --- Relationship
+      predicate:
+        required: true
+        range: MappingPredicateEnum
+        slot_uri: sssom:predicate_id
+        description: How the source relates to the target.
+      predicateModifier:
+        range: PredicateModifierEnum
+        slot_uri: sssom:predicate_modifier
+        description: >-
+          Not, for a rejected match: the source does not stand in the predicate's
+          relation to the target. Required when status is REJECTED.
+
+      # --- Target
+      targetCode:
+        required: true
+        slot_uri: sssom:object_id
+        description: >-
+          The target term's code in its vocabulary (e.g. 92824003 in SNOMED CT,
+          HP:0001250 in HPO).
+      targetVocabulary:
+        required: true
+        slot_uri: sssom:object_source
+        description: >-
+          The target vocabulary. For an OMOP target, the OHDSI vocabulary_id
+          (e.g. SNOMED).
+        annotations:
+          releasedAs: source_to_concept_map.target_vocabulary_id
+      targetVocabularyVersion:
+        recommended: true
+        slot_uri: sssom:object_source_version
+        description: >-
+          Edition of the target vocabulary the target was taken from (e.g.
+          SNOMED CT US 20260901). Codes can be added, retired or changed between
+          releases.
+      targetLabel:
+        slot_uri: sssom:object_label
+        description: Label of the target term.
+      targetConceptId:
+        range: integer
+        description: >-
+          OMOP targets only: the standard concept_id of the target, from the
+          Athena release in athenaRelease.
+        annotations:
+          releasedAs: source_to_concept_map.target_concept_id
+      athenaRelease:
+        description: >-
+          OMOP targets only: the OHDSI Standardized Vocabularies release
+          (Athena) that targetConceptId comes from. Required when
+          targetConceptId is set.
+
+      # --- Evidence and provenance
+      confidence:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        slot_uri: sssom:confidence
+        description: >-
+          Confidence that the mapping is correct, from 0 to 1. Candidates below
+          the review cutoff go to curator review.
+      justification:
+        required: true
+        range: MappingJustificationEnum
+        slot_uri: sssom:mapping_justification
+        description: How the mapping was made.
+      mappingTool:
+        slot_uri: sssom:mapping_tool
+        description: >-
+          The tool or model that proposed the mapping (e.g. Netrias model).
+          Empty for a manual mapping.
+      mappingToolVersion:
+        slot_uri: sssom:mapping_tool_version
+        description: >-
+          Version of the mapping tool or model. Required when mappingTool is
+          set, since a confidence score only holds for the version that made it.
+      author:
+        multivalued: true
+        range: uriorcurie
+        slot_uri: sssom:author_id
+        description: >-
+          People who proposed the mapping, as ORCID CURIEs. Empty when a tool
+          proposed it.
+      reviewer:
+        multivalued: true
+        range: uriorcurie
+        slot_uri: sssom:reviewer_id
+        description: Curators who reviewed and approved the mapping, as ORCID CURIEs.
+
+      # --- Lifecycle
+      status:
+        required: true
+        range: MappingStatusEnum
+        description: Where the record is in the review lifecycle.
+      validFrom:
+        range: date
+        description: First day the mapping applies.
+        annotations:
+          releasedAs: source_to_concept_map.valid_start_date
+      validTo:
+        range: date
+        description: >-
+          Last day the mapping applies. Empty while it is open; the release
+          writes 2099-12-31 for an open mapping.
+        annotations:
+          releasedAs: source_to_concept_map.valid_end_date
+      replacedBy:
+        range: MappingRecord
+        description: >-
+          The record that replaces this one, when this one was retired because
+          its target was deprecated. The release build follows these chains.
+
+    rules:
+      - description: A rejected record keeps the match as a Not row.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string: REJECTED
+        postconditions:
+          slot_conditions:
+            predicateModifier:
+              required: true
+      - description: A retired record has an end date.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string: RETIRED
+        postconditions:
+          slot_conditions:
+            validTo:
+              required: true
+      - description: An OMOP concept_id names the Athena release it comes from.
+        preconditions:
+          slot_conditions:
+            targetConceptId:
+              required: true
+        postconditions:
+          slot_conditions:
+            athenaRelease:
+              required: true
+      - description: A tool or model is recorded with its version.
+        preconditions:
+          slot_conditions:
+            mappingTool:
+              required: true
+        postconditions:
+          slot_conditions:
+            mappingToolVersion:
+              required: true
+
+# ---------------------------------------------------------------------------
+enums:
+
+  MappingPredicateEnum:
+    description: SKOS mapping relations, as SSSOM uses them.
+    permissible_values:
+      skos:exactMatch:
+        meaning: skos:exactMatch
+        description: Source and target mean the same thing.
+      skos:closeMatch:
+        meaning: skos:closeMatch
+        description: Source and target are close enough to use interchangeably in some applications.
+      skos:broadMatch:
+        meaning: skos:broadMatch
+        description: The target is broader than the source.
+      skos:narrowMatch:
+        meaning: skos:narrowMatch
+        description: The target is narrower than the source.
+      skos:relatedMatch:
+        meaning: skos:relatedMatch
+        description: Source and target are associated, but neither is broader.
+
+  PredicateModifierEnum:
+    description: SSSOM predicate modifier.
+    permissible_values:
+      Not:
+        description: Negates the predicate, recording that the match does not hold.
+
+  MappingJustificationEnum:
+    description: How a mapping was made, from the Semantic Mapping Vocabulary (SEMAPV).
+    permissible_values:
+      semapv:ManualMappingCuration:
+        meaning: semapv:ManualMappingCuration
+        description: A person made the mapping.
+      semapv:LexicalMatching:
+        meaning: semapv:LexicalMatching
+        description: Matched on labels or synonyms.
+      semapv:MachineLearningBasedMatching:
+        meaning: semapv:MachineLearningBasedMatching
+        description: Proposed by a trained model, such as the Netrias model.
+      semapv:MappingChaining:
+        meaning: semapv:MappingChaining
+        description: Derived by chaining other mappings (e.g. local code to ICD-10-CM to SNOMED CT).
+      semapv:UnspecifiedMatching:
+        meaning: semapv:UnspecifiedMatching
+        description: How the mapping was made is not known.
+
+  MappingStatusEnum:
+    description: >-
+      Review lifecycle of a mapping record. Candidates at or above the
+      confidence cutoff skip curator review and go straight to APPROVED.
+    permissible_values:
+      CANDIDATE:
+        description: Proposed by a tool or contributor and not yet reviewed.
+      REVIEWED:
+        description: A curator confirmed the target and predicate; awaiting second review and release checks.
+      APPROVED:
+        description: Ships in the next release. Never edited in place; a change is a new record.
+      REJECTED:
+        description: The match was wrong. Kept, with predicateModifier Not, so it is not proposed again.
+      RETIRED:
+        description: The target was deprecated. validTo is set and replacedBy points to the successor.
