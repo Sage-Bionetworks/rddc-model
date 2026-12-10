@@ -9,7 +9,7 @@ description: >-
   Ontological Mappings) through slot_uri, so a mapping set exports to
   SSSOM/TSV. Records are not OMOP-specific: a target can be any vocabulary
   (SNOMED CT, HPO, MONDO, ...), and the OMOP fields (targetConceptId,
-  athenaRelease) are filled only for OMOP targets.
+  sourceConceptId, athenaRelease) are filled only for OMOP targets.
 
   The released table the OMOP ETL reads is OHDSI's own source_to_concept_map,
   so it is not redefined here. The release build
@@ -17,11 +17,10 @@ description: >-
   retired exactMatch or broadMatch record that has an OMOP target, leaving out
   the curation fields (predicate, confidence, author, reviewer, justification,
   status, tool). Each slot that carries over names its column in the
-  releasedAs annotation, and its length limit is that column's. Two
-  columns are derived rather than copied: source_concept_id is 0 unless the
-  source code has a local 2-billion concept (no slot records one yet, so the
-  release writes 0), and invalid_reason is null for an approved record, "U" for
-  a retired one with replacedBy and "D" for a retired one without.
+  releasedAs annotation, and its length limit is that column's; an empty
+  sourceConceptId is released as 0. One column is derived rather than copied:
+  invalid_reason is null for an approved record, "U" for a retired one with
+  replacedBy and "D" for a retired one without.
 
 license: https://creativecommons.org/publicdomain/zero/1.0/
 
@@ -112,6 +111,18 @@ classes:
           source_to_concept_map.source_code_description.
         annotations:
           releasedAs: source_to_concept_map.source_code_description
+      sourceConceptId:
+        range: integer
+        minimum_value: 1
+        description: >-
+          OMOP targets only: the concept_id of the source code itself, from the
+          Athena release in athenaRelease, when Athena has the source code (e.g.
+          an HPO or ICD-10-CM code). Usually not a standard concept, which is
+          why the record maps it. Empty for a local code Athena does not have;
+          the release then writes 0. Local concepts (2,000,000,000 and up) are
+          not used yet.
+        annotations:
+          releasedAs: source_to_concept_map.source_concept_id
 
       # --- Relationship
       predicate:
@@ -167,8 +178,8 @@ classes:
       athenaRelease:
         description: >-
           OMOP targets only: the OHDSI Standardized Vocabularies release
-          (Athena) that targetConceptId comes from. Required when
-          targetConceptId is set.
+          (Athena) that targetConceptId and sourceConceptId come from.
+          Required when either is set.
 
       # --- Evidence and provenance
       confidence:
@@ -248,6 +259,15 @@ classes:
         postconditions:
           slot_conditions:
             validTo:
+              required: true
+      - description: A source concept_id names the Athena release it comes from.
+        preconditions:
+          slot_conditions:
+            sourceConceptId:
+              required: true
+        postconditions:
+          slot_conditions:
+            athenaRelease:
               required: true
       - description: An OMOP concept_id names the Athena release it comes from.
         preconditions:

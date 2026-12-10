@@ -14,8 +14,8 @@
 -- (predicate, confidence, author, reviewer, justification, status, tool) are left out.
 --
 -- A column copied from a slot is the one the slot's releasedAs annotation names;
--- scripts/check_mappings_sql.py checks the two agree. Derived columns:
---   source_concept_id  0: the schema does not record local 2-billion concepts yet.
+-- scripts/check_mappings_sql.py checks the two agree. Defaults and derived columns:
+--   source_concept_id  sourceConceptId, or 0 when the source code has no Athena concept.
 --   valid_end_date     validTo, or 2099-12-31 for an open mapping.
 --   invalid_reason     null for APPROVED; U for RETIRED with replacedBy, D without.
 --
@@ -37,7 +37,7 @@ INSERT INTO @cdmDatabaseSchema.source_to_concept_map (
 )
 SELECT
   r."sourceCode" AS source_code,
-  0 AS source_concept_id,
+  COALESCE(r."sourceConceptId", 0) AS source_concept_id,
   r."sourceVocabulary" AS source_vocabulary_id,
   r."sourceLabel" AS source_code_description,
   r."targetConceptId" AS target_concept_id,

@@ -46,6 +46,8 @@ INVALID = [
     ("a sourceLabel of 256 characters", change("case-approved-open", sourceLabel="x" * 256)),
     ("a targetVocabulary of 21 characters", change("case-approved-open", targetVocabulary="X" * 21)),
     ("an empty sourceCode", change("case-approved-open", sourceCode="")),
+    ("a sourceConceptId without athenaRelease", change("case-approved-not-omop", sourceConceptId=37420596)),
+    ("a sourceConceptId of 0", change("case-approved-source-concept", sourceConceptId=0)),
 ]
 
 VALID = [

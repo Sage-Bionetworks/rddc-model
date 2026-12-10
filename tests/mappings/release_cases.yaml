@@ -64,6 +64,21 @@ mappings:
     validFrom: "2027-01-01"
     validTo: "2027-06-30"
 
+  # Approved, with a source code Athena has: source_concept_id is its concept.
+  - id: case-approved-source-concept
+    sourceCode: HP:0001067
+    sourceVocabulary: HPO
+    sourceConceptId: 37420596
+    sourceLabel: Neurofibroma
+    predicate: skos:exactMatch
+    targetCode: "404029005"
+    targetVocabulary: SNOMED
+    targetConceptId: 4300676
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: APPROVED
+    validFrom: "2027-01-01"
+
   # Approved broadMatch: released like an exactMatch.
   - id: case-approved-broad
     sourceCode: nf1_plexiform
