@@ -1,8 +1,8 @@
 # Example mapping set: an approved NF1 diagnosis mapping to SNOMED CT, a
 # rejected match kept as a Not row, and a candidate with an HPO target. The local
-# codes, vocabulary, dates and ORCIDs are illustrative. The OMOP fields
-# (targetConceptId, athenaRelease) are left out until the concept_id for SNOMED CT
-# 92824003 is read from the pinned Athena release.
+# codes, vocabulary, dates and ORCIDs are illustrative. The approved record's OMOP
+# fields are from Athena v5.0 29-AUG-26, whose SNOMED CT US edition is 2026-03-01;
+# 377252 is the standard concept for SNOMED CT 92824003.
 mappingSetId: https://w3id.org/rddc/mappings/nfdp-diagnosis
 title: NF Data Portal diagnoses
 mappings:
@@ -14,8 +14,10 @@ mappings:
     predicate: skos:exactMatch
     targetCode: "92824003"
     targetVocabulary: SNOMED
-    targetVocabularyVersion: SNOMED CT US 20260901
+    targetVocabularyVersion: SNOMED CT US 20260301
     targetLabel: Neurofibromatosis type 1
+    targetConceptId: 377252
+    athenaRelease: v5.0 29-AUG-26
     confidence: 0.97
     justification: semapv:MachineLearningBasedMatching
     mappingTool: Netrias model
@@ -34,7 +36,7 @@ mappings:
     predicateModifier: Not
     targetCode: "19133005"
     targetVocabulary: SNOMED
-    targetVocabularyVersion: SNOMED CT US 20260901
+    targetVocabularyVersion: SNOMED CT US 20260301
     targetLabel: Neurofibromatosis syndrome
     confidence: 0.62
     justification: semapv:MachineLearningBasedMatching

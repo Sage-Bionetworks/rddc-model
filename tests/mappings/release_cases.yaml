@@ -1,0 +1,113 @@
+# Release cases for sql/release_source_to_concept_map.sql: one record per case the
+# release query treats differently. release_cases.expected.tsv holds the rows the
+# release must write. Checked by `make mappings` (against the MappingSet class) and
+# `make mappings-sql` (the release in Postgres). Codes, dates and ORCIDs are
+# illustrative; the concept ids are from Athena v5.0 29-AUG-26.
+mappingSetId: https://w3id.org/rddc/mappings/release-cases
+title: Release query cases
+mappings:
+  # Approved and open: released, valid_end_date 2099-12-31, invalid_reason null.
+  - id: case-approved-open
+    sourceCode: nf1_dx
+    sourceVocabulary: NFDP_DIAGNOSIS
+    sourceLabel: NF1
+    predicate: skos:exactMatch
+    targetCode: "92824003"
+    targetVocabulary: SNOMED
+    targetConceptId: 377252
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: APPROVED
+    validFrom: "2027-01-01"
+
+  # Approved successor of case-retired-replaced (listed first: replacedBy is a foreign key).
+  - id: case-approved-successor
+    sourceCode: nf_dx
+    sourceVocabulary: NFDP_DIAGNOSIS
+    sourceLabel: Neurofibromatosis
+    predicate: skos:exactMatch
+    targetCode: "19133005"
+    targetVocabulary: SNOMED
+    targetConceptId: 376938
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: APPROVED
+    validFrom: "2027-03-01"
+
+  # Retired with a successor: released with its end date and invalid_reason U.
+  - id: case-retired-replaced
+    sourceCode: nf_dx
+    sourceVocabulary: NFDP_DIAGNOSIS
+    sourceLabel: Neurofibromatosis
+    predicate: skos:exactMatch
+    targetCode: "92503002"
+    targetVocabulary: SNOMED
+    targetConceptId: 380975
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: RETIRED
+    validFrom: "2027-01-01"
+    validTo: "2027-02-28"
+    replacedBy: case-approved-successor
+
+  # Retired without a successor: released with invalid_reason D.
+  - id: case-retired-deleted
+    sourceCode: nf2_dx
+    sourceVocabulary: NFDP_DIAGNOSIS
+    predicate: skos:exactMatch
+    targetCode: "92503002"
+    targetVocabulary: SNOMED
+    targetConceptId: 380975
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: RETIRED
+    validFrom: "2027-01-01"
+    validTo: "2027-06-30"
+
+  # Rejected (a Not row): not released.
+  - id: case-rejected
+    sourceCode: nf1_dx
+    sourceVocabulary: NFDP_DIAGNOSIS
+    predicate: skos:exactMatch
+    predicateModifier: Not
+    targetCode: "19133005"
+    targetVocabulary: SNOMED
+    targetConceptId: 376938
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: REJECTED
+
+  # Candidate and reviewed records are not released, even with a concept id.
+  - id: case-candidate
+    sourceCode: nf2_dx
+    sourceVocabulary: NFDP_DIAGNOSIS
+    predicate: skos:exactMatch
+    targetCode: "92503002"
+    targetVocabulary: SNOMED
+    targetConceptId: 380975
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: CANDIDATE
+
+  - id: case-reviewed
+    sourceCode: nf2_dx
+    sourceVocabulary: NFDP_DIAGNOSIS
+    predicate: skos:exactMatch
+    targetCode: "92503002"
+    targetVocabulary: SNOMED
+    targetConceptId: 380975
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    status: REVIEWED
+    validFrom: "2027-01-01"
+
+  # Approved with a non-OMOP target (no concept id): not released.
+  - id: case-approved-not-omop
+    sourceCode: cafe_au_lait
+    sourceVocabulary: NFDP_DIAGNOSIS
+    predicate: skos:exactMatch
+    targetCode: HP:0000957
+    targetVocabulary: HP
+    justification: semapv:ManualMappingCuration
+    status: APPROVED
+    validFrom: "2027-01-01"

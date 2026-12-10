@@ -1,0 +1,5 @@
+source_code	source_concept_id	source_vocabulary_id	source_code_description	target_concept_id	target_vocabulary_id	valid_start_date	valid_end_date	invalid_reason
+nf1_dx	0	NFDP_DIAGNOSIS	NF1	377252	SNOMED	2027-01-01	2099-12-31	
+nf2_dx	0	NFDP_DIAGNOSIS		380975	SNOMED	2027-01-01	2027-06-30	D
+nf_dx	0	NFDP_DIAGNOSIS	Neurofibromatosis	376938	SNOMED	2027-03-01	2099-12-31	
+nf_dx	0	NFDP_DIAGNOSIS	Neurofibromatosis	380975	SNOMED	2027-01-01	2027-02-28	U

@@ -30,13 +30,14 @@ data:
 	linkml validate -s schema/standards.yaml -C StandardsCatalog $(CATALOG)
 	python3 scripts/check_references.py $(CATALOG)
 
-# Example mapping sets against the MappingSet class (rules included).
+# Example mapping sets and the release cases against the MappingSet class (rules included).
 mappings:
-	for f in examples/mappings/*.yaml; do linkml validate -s schema/mappings.yaml -C MappingSet $$f || exit 1; done
+	for f in examples/mappings/*.yaml tests/mappings/*.yaml; do linkml validate -s schema/mappings.yaml -C MappingSet $$f || exit 1; done
 
-# The mapping schema as Postgres tables: the LinkML SQL generator's Postgres DDL, the
-# example mapping sets written and read back, and rows the DDL must reject. Needs a
-# Postgres server and psycopg2-binary; the check works in its own Postgres schema and drops it.
+# The mapping schema as Postgres tables (the LinkML SQL generator's Postgres DDL), and the
+# release query sql/release_source_to_concept_map.sql into OHDSI's own source_to_concept_map
+# (CDM v5.4.3 DDL, downloaded and checksummed; OHDSI_CDM_DDL=<file> uses a local copy).
+# Needs a Postgres server and psycopg2-binary; works in scratch Postgres schemas it drops.
 MAPPINGS_DATABASE_URL?=postgresql+psycopg2://postgres:postgres@localhost:5432/postgres
 mappings-sql:
 	MAPPINGS_DATABASE_URL="$(MAPPINGS_DATABASE_URL)" python3 scripts/check_mappings_sql.py

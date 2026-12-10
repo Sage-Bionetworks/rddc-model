@@ -26,6 +26,8 @@ released, and which data categories and coverage domains it can represent.
 | `schema/core.yaml` | LinkML module with the shared identifier types, small supporting classes (references, external identifiers, extensions, sensitivity flags, value origins) and their slots, imported by the other two |
 | `schema/mappings.yaml` | LinkML module (`rddc-mappings`) for curated term mappings: a `MappingSet` of `MappingRecord`s, each a source code mapped to a target term with its evidence, review status and vocabulary versions. Slots follow SSSOM; OMOP fields are optional, and slots that carry over to OHDSI's `source_to_concept_map` name their column in a `releasedAs` annotation |
 | `examples/mappings/` | Example mapping sets, checked by `make mappings` and, in Postgres, by `make mappings-sql` |
+| `sql/release_source_to_concept_map.sql` | Release query: approved and retired mapping records with an OMOP target into OHDSI's `source_to_concept_map` (Postgres) |
+| `tests/mappings/` | Release cases for the release query and the rows it must write, checked by `make mappings-sql` |
 | `schema/croissant-1.1-context.json` | Croissant 1.1 JSON-LD context, vendored from mlcroissant 1.1.1 |
 | `schema/generated/rddc_sidecar.context.jsonld` | Sidecar JSON-LD context: Croissant's plus the RDDC terms |
 | `schema/generated/rddc_sidecar.schema.json` | Closed JSON Schema for the sidecar document |
@@ -53,7 +55,7 @@ make check      # examples and data file objects against the JSON Schemas, plus 
 make check CROISSANT_PY=/path/to/python-with-mlcroissant   # also Croissant validation
 make lint       # linkml-lint, plus the class annotation check
 make mappings   # example mapping sets against the MappingSet class
-make mappings-sql   # the mapping schema as Postgres tables (needs a Postgres server and psycopg2-binary; set MAPPINGS_DATABASE_URL)
+make mappings-sql   # the mapping schema as Postgres tables and the release into OHDSI's source_to_concept_map (needs a Postgres server and psycopg2-binary; set MAPPINGS_DATABASE_URL)
 make enums      # regenerate the FHIR resource type and OMOP table enums from HL7 and OHDSI
 make site       # documentation and slides into site/dist (checks the recipes and data file examples first; CI builds it too)
 ```
