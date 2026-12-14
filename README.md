@@ -5,6 +5,15 @@ LinkML, with examples and the documentation site. The schema defines the fields
 and validation rules. Tools live in separate repositories and use tagged releases
 of this model.
 
+It holds three parts, used by different RDDC components:
+
+- **Deposit sidecar** (`schema/rddc_sidecar.yaml`, `schema/data.yaml`,
+  `schema/core.yaml`): describes a data deposit and its files. Used at intake.
+- **Standards registry** (`schema/standards.yaml`, `src/data/`): the standards
+  considered for incoming clinical data. See [Standards Registry](#standards-registry).
+- **Curated term mappings** (`schema/mappings.yaml`): a specialized module for
+  processing and harmonization. See [Curated term mappings](#curated-term-mappings).
+
 A sidecar describes one data deposit. It is a JSON-LD document and a valid
 [Croissant 1.1](https://docs.mlcommons.org/croissant/docs/croissant-spec-1.1.html)
 dataset, extended with RDDC terms. Every file is a `cr:FileObject` and every
@@ -24,11 +33,6 @@ released, and which data categories and coverage domains it can represent.
 | `schema/rddc_sidecar.yaml` | LinkML module for the sidecar and the per-source descriptor (schema version 0.1.0) |
 | `schema/data.yaml` | LinkML module with the file classes: `FileObject`, with the fields every file has (`contentUrl`, `contentSize`, `encodingFormat`, `md5`), and the data file classes (`DataFile` and subclasses) with their class annotations: `modality`, `structure`, `fileSetClass`, `biometric`, `identifying` and the sensitivity flags the class fixes |
 | `schema/core.yaml` | LinkML module with the shared identifier types, small supporting classes (references, external identifiers, extensions, sensitivity flags, value origins) and their slots, imported by the other two |
-| `schema/mappings.yaml` | LinkML module (`rddc-mappings`) for curated term mappings: a `MappingSet` of `MappingRecord`s, each a source code mapped to a target term with its evidence, review status and vocabulary versions. Slots follow SSSOM; OMOP fields are optional, and slots that carry over to OHDSI's `source_to_concept_map` name their column in a `releasedAs` annotation |
-| `examples/mappings/` | Example mapping sets, checked by `make mappings` and, in Postgres, by `make mappings-sql` |
-| `sql/release_source_to_concept_map.sql` | Release query: approved and retired mapping records with an OMOP target into OHDSI's `source_to_concept_map` (Postgres) |
-| `tests/mappings/` | Release cases for the release query and the rows it must write, checked by `make mappings-sql` |
-| `docs/mapping_records.md` | The mapping record module for implementers and users of the release: what the schema and the Postgres tables check, the release into `source_to_concept_map`, and the expectations the schema cannot check |
 | `schema/croissant-1.1-context.json` | Croissant 1.1 JSON-LD context, vendored from mlcroissant 1.1.1 |
 | `schema/generated/rddc_sidecar.context.jsonld` | Sidecar JSON-LD context: Croissant's plus the RDDC terms |
 | `schema/generated/rddc_sidecar.schema.json` | Closed JSON Schema for the sidecar document |
@@ -55,8 +59,6 @@ make schema     # JSON-LD context (also refreshed in examples/), then JSON Schem
 make check      # examples and data file objects against the JSON Schemas, plus must-fail mutations
 make check CROISSANT_PY=/path/to/python-with-mlcroissant   # also Croissant validation
 make lint       # linkml-lint, plus the class annotation check
-make mappings   # example mapping sets and release cases against the MappingSet class, plus must-fail mutations
-make mappings-sql   # the mapping schema as Postgres tables and the release into OHDSI's source_to_concept_map (needs a Postgres server and psycopg2-binary; set MAPPINGS_DATABASE_URL)
 make enums      # regenerate the FHIR resource type and OMOP table enums from HL7 and OHDSI
 make site       # documentation and slides into site/dist (checks the recipes and data file examples first; CI builds it too)
 ```
@@ -155,6 +157,42 @@ linkml validate schema/standards.yaml # schema against the LinkML metamodel
 linkml-lint --config .linkml-lint.yaml schema/standards.yaml
 make data # the data: merges src/data/*.yaml and validates it as a StandardsCatalog
 ```
+
+## Curated term mappings
+
+`schema/mappings.yaml` (`rddc-mappings`) is a specialized module for the
+processing and harmonization component, separate from the deposit sidecar. It
+imports none of the other modules, and they do not use it. It records curated
+mappings from source codes to standard terms: a `MappingSet` of
+`MappingRecord`s, each a source code mapped to a target term with its evidence,
+review status and vocabulary versions. Slots follow SSSOM. Records with an OMOP
+target are released into OHDSI's own `source_to_concept_map` for the OMOP ETL.
+The module is versioned and tagged with the rest of the repository.
+
+[docs/mapping_records.md](docs/mapping_records.md) is the reference for
+implementers of a curation store, a mapping tool or the release build, and for
+users of the released table. It covers what the schema and the Postgres tables
+check, the release, and the expectations the schema cannot check.
+
+| Path | What |
+| --- | --- |
+| `schema/mappings.yaml` | The LinkML module. Slots that carry over to `source_to_concept_map` name their column in a `releasedAs` annotation |
+| `sql/release_source_to_concept_map.sql` | Release query: approved and retired exact and broad matches with an OMOP target into `source_to_concept_map` (Postgres) |
+| `examples/mappings/` | Example mapping sets |
+| `tests/mappings/` | Release cases for the release query and the rows it must write |
+| `scripts/check_mappings.py` | Validates the mapping sets, plus mutations that must fail or pass (`make mappings`) |
+| `scripts/check_mappings_sql.py` | Checks the generated Postgres tables and the release against OHDSI's CDM v5.4.3 DDL (`make mappings-sql`) |
+| `docs/mapping_records.md` | The module for implementers and users of the release |
+
+### Check
+
+```bash
+pip install "linkml==1.11.1" psycopg2-binary
+make mappings       # example mapping sets and release cases against MappingSet, plus mutations that must fail or pass
+make mappings-sql   # Postgres tables and the release into source_to_concept_map (needs a Postgres server; set MAPPINGS_DATABASE_URL)
+```
+
+CI runs both, `make mappings-sql` against a Postgres 17 service.
 
 ## Funding
 
