@@ -5,23 +5,21 @@
 -- LinkML SQL generator makes from schema/mappings.yaml. Postgres. The placeholder
 -- follows OHDSI's SqlRender convention; replace it before running.
 --
--- A review counts only if its reviewer is not an author of the record, and each
--- reviewer counts once. The policy in force for a record is the
+-- A review counts only if its reviewer is not an author of the record. The policy in force for a record is the
 -- AutoApprovalPolicy for its mappingTool and mappingToolVersion with the latest
 -- validFrom on or before its mappingDate. Then, the first that holds:
 --   RETIRED        the record has a retirement
 --   REJECTED       a counted review rejects it
---   APPROVED       two counted reviewers approve it
+--   APPROVED       a counted review approves it
 --   AUTO_APPROVED  its confidence is at least the minimumConfidence of the policy
 --                  in force (a policy without one auto-approves nothing)
---   REVIEWED       one counted reviewer approves it
 --   CANDIDATE      none of these
 --
 -- Columns: id, status, approvals (counted reviewers who approve), approvedOn (the
 -- day the record became approved or auto-approved, null if it never did: its
--- mappingDate if the policy in force covers it, else the day of the second counted
--- reviewer's first approval, whichever is earlier), and validTo and replacedBy
--- from the retirement.
+-- mappingDate if the policy in force covers it, or the day of the first counted
+-- approval, whichever is earlier), and validTo and replacedBy from the
+-- retirement.
 --
 -- The view does not check that the entries make sense together: a retirement of a
 -- record that was never approved, or a rejection after approval. Such a record
@@ -37,15 +35,10 @@ WITH counted AS (
     WHERE a."MappingRecord_id" = v.mapping AND a.author = v.reviewer
   )
 ),
-first_approval AS (
-  SELECT mapping, reviewer, min("reviewDate") AS day
+approval AS (
+  SELECT mapping, count(DISTINCT reviewer) AS approvals, min("reviewDate") AS day
   FROM counted
   WHERE decision = 'APPROVE'
-  GROUP BY mapping, reviewer
-),
-approval AS (
-  SELECT mapping, count(*) AS approvals, (array_agg(day ORDER BY day))[2] AS day
-  FROM first_approval
   GROUP BY mapping
 ),
 rejection AS (
@@ -71,9 +64,8 @@ SELECT
   CASE
     WHEN t.mapping IS NOT NULL THEN 'RETIRED'
     WHEN j.mapping IS NOT NULL THEN 'REJECTED'
-    WHEN a.approvals >= 2 THEN 'APPROVED'
+    WHEN a.mapping IS NOT NULL THEN 'APPROVED'
     WHEN c.mapping IS NOT NULL THEN 'AUTO_APPROVED'
-    WHEN a.approvals = 1 THEN 'REVIEWED'
     ELSE 'CANDIDATE'
   END AS status,
   coalesce(a.approvals, 0) AS approvals,

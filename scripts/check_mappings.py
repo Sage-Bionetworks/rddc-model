@@ -67,7 +67,7 @@ VALID = [
     ("a sourceVocabulary of 20 characters", change("case-approved-open", sourceVocabulary="X" * 20)),
     ("a sourceLabel of 255 characters", change("case-approved-open", sourceLabel="x" * 255)),
     ("a targetVocabulary of 20 characters", change("case-approved-open", targetVocabulary="X" * 20)),
-    ("a review without a comment", change("rv-10", "reviews", comment=None)),
+    ("a review without a comment", change("rv-06", "reviews", comment=None)),
     ("a policy without minimumConfidence", change(POLICY, "autoApprovalPolicies", minimumConfidence=None)),
 ]
 

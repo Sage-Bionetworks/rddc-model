@@ -10,10 +10,10 @@ description: >-
   record), retirements (the end of a released record) and auto-approval
   policies (the confidence at which one tool version's records are approved
   without review). A record's status is not stored: sql/mapping_status.sql
-  computes it from the other entries. A record is approved once two reviewers
-  other than its authors have approved it, auto-approved if a policy covers it,
-  and rejected once one reviewer has rejected it; any other record nobody
-  reviews stays a candidate. Slots follow SSSOM (Simple Standard for Sharing
+  computes it from the other entries. A record is approved once a reviewer
+  other than its authors has approved it, auto-approved if a policy covers it,
+  and rejected once one reviewer has rejected it; any other record stays a
+  candidate. Slots follow SSSOM (Simple Standard for Sharing
   Ontological Mappings) through slot_uri. Records are not OMOP-specific: a
   target can be any vocabulary (SNOMED CT, HPO, MONDO, ...), and the OMOP
   fields (targetConceptId, sourceConceptId, athenaRelease) are filled only for
@@ -280,9 +280,9 @@ classes:
 
   MappingReview:
     description: >-
-      One reviewer's decision on one mapping record. Immutable. Two approvals
-      from different reviewers, neither an
-      author of the record, approve it; one rejection rejects it for good.
+      One reviewer's decision on one mapping record. Immutable. One approval
+      from a reviewer who is not an author of the record approves it; one
+      rejection rejects it for good.
     attributes:
       id:
         identifier: true
@@ -306,7 +306,7 @@ classes:
         slot_uri: sssom:review_date
         description: >-
           The day of the decision. The record's approval date, the release's
-          valid_start_date, is the day of the approval that completed it.
+          valid_start_date, is the day of its first counted approval.
       comment:
         slot_uri: sssom:comment
         description: Why the reviewer decided as they did.
@@ -459,19 +459,17 @@ enums:
       Where a mapping record is in review. Not stored: sql/mapping_status.sql
       computes it from the record's reviews, retirement and auto-approval
       policy, counting only reviews by someone other than the record's
-      authors, each reviewer once. A status earlier in this list wins.
+      authors. A status earlier in this list wins.
     permissible_values:
       RETIRED:
         description: Has a retirement. Released as history, with validTo and replacedBy from the retirement.
       REJECTED:
         description: A rejection. Not released, and kept so the same match is not proposed again.
       APPROVED:
-        description: Approvals from two reviewers. Released.
+        description: Approved by a reviewer. Released.
       AUTO_APPROVED:
         description: >-
           A tool's record at or above the minimumConfidence of the auto-approval
           policy in force on its mappingDate. Released without review.
-      REVIEWED:
-        description: One approval. Awaiting a second reviewer.
       CANDIDATE:
-        description: Not reviewed and not auto-approved. Never released.
+        description: Not approved, rejected or auto-approved. Never released.

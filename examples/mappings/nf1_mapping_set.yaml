@@ -8,7 +8,7 @@ mappingSetId: https://w3id.org/rddc/mappings/nfdp-diagnosis
 title: NF Data Portal diagnoses
 
 mappings:
-  # Below the model's auto-approval cutoff, so two reviewers approved it.
+  # Below the model's auto-approval cutoff, so a reviewer approved it.
   - id: nfdp-dx-0001
     sourceCode: nf1_dx
     sourceVocabulary: NFDP_DIAGNOSIS
@@ -67,11 +67,6 @@ reviews:
     decision: APPROVE
     reviewDate: "2026-12-20"
   - id: nfdp-dx-review-0002
-    mapping: nfdp-dx-0001
-    reviewer: ORCID:0000-0000-0000-0002
-    decision: APPROVE
-    reviewDate: "2027-01-04"
-  - id: nfdp-dx-review-0003
     mapping: nfdp-dx-0002
     reviewer: ORCID:0000-0000-0000-0001
     decision: REJECT

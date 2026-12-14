@@ -12,7 +12,7 @@ mappingSetId: https://w3id.org/rddc/mappings/release-cases
 title: Release cases
 
 mappings:
-  # Approved by two reviewers: released from the second approval, open.
+  # Approved by two reviewers: released from the first approval, open.
   - id: case-approved-open
     sourceCode: nf1_dx
     sourceVocabulary: NFDP_DIAGNOSIS
@@ -67,7 +67,7 @@ mappings:
     author: ["ORCID:0000-0000-0000-0009"]
     mappingDate: "2027-01-05"
 
-  # Approved once, then rejected: REJECTED, not released.
+  # Rejected, then approved by another reviewer: one rejection is final, REJECTED.
   - id: case-rejected
     sourceCode: nf1_dx
     sourceVocabulary: NFDP_DIAGNOSIS
@@ -93,34 +93,8 @@ mappings:
     author: ["ORCID:0000-0000-0000-0009"]
     mappingDate: "2027-01-05"
 
-  # One approval: REVIEWED.
-  - id: case-reviewed
-    sourceCode: nf2_dx
-    sourceVocabulary: NFDP_DIAGNOSIS
-    predicate: skos:exactMatch
-    targetCode: "92503002"
-    targetVocabulary: SNOMED
-    targetConceptId: 380975
-    athenaRelease: v5.0 29-AUG-26
-    justification: semapv:ManualMappingCuration
-    author: ["ORCID:0000-0000-0000-0009"]
-    mappingDate: "2027-01-05"
-
-  # Approved by its author and one reviewer: the author's review does not count.
+  # Approved only by its author: the review does not count, so CANDIDATE.
   - id: case-author-review
-    sourceCode: nf2_alt
-    sourceVocabulary: NFDP_DIAGNOSIS
-    predicate: skos:exactMatch
-    targetCode: "92503002"
-    targetVocabulary: SNOMED
-    targetConceptId: 380975
-    athenaRelease: v5.0 29-AUG-26
-    justification: semapv:ManualMappingCuration
-    author: ["ORCID:0000-0000-0000-0009"]
-    mappingDate: "2027-01-05"
-
-  # Approved twice by the same reviewer: one approval.
-  - id: case-same-reviewer
     sourceCode: nf2_alt
     sourceVocabulary: NFDP_DIAGNOSIS
     predicate: skos:exactMatch
@@ -241,7 +215,7 @@ mappings:
     mappingToolVersion: 1.4.0
     mappingDate: "2027-02-01"
 
-  # Auto-approved, then approved by two reviewers: APPROVED, from the earlier date.
+  # Auto-approved, then approved by a reviewer: APPROVED, from the earlier date.
   - id: case-auto-then-approved
     sourceCode: nf1_mosaic
     sourceVocabulary: NFDP_DIAGNOSIS
@@ -336,35 +310,20 @@ reviews:
   - {id: rv-01, mapping: case-approved-open, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
   - {id: rv-02, mapping: case-approved-open, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-01-12"}
   - {id: rv-03, mapping: case-retired-replaced, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-04, mapping: case-retired-replaced, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-01-11"}
-  - {id: rv-05, mapping: case-approved-successor, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-03-01"}
-  - {id: rv-06, mapping: case-approved-successor, reviewer: "ORCID:0000-0000-0000-0003", decision: APPROVE, reviewDate: "2027-03-02"}
-  - {id: rv-07, mapping: case-retired-deleted, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-08, mapping: case-retired-deleted, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-01-11"}
-  - {id: rv-09, mapping: case-rejected, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-10, mapping: case-rejected, reviewer: "ORCID:0000-0000-0000-0002", decision: REJECT, reviewDate: "2027-01-11", comment: NF1 is not the unspecified syndrome}
-  - {id: rv-11, mapping: case-reviewed, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-12, mapping: case-author-review, reviewer: "ORCID:0000-0000-0000-0009", decision: APPROVE, reviewDate: "2027-01-06"}
-  - {id: rv-13, mapping: case-author-review, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-14, mapping: case-same-reviewer, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-15, mapping: case-same-reviewer, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-11"}
-  - {id: rv-16, mapping: case-approved-not-omop, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-17, mapping: case-approved-not-omop, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-01-11"}
-  - {id: rv-18, mapping: case-approved-source-concept, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-19, mapping: case-approved-source-concept, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-01-11"}
-  - {id: rv-20, mapping: case-approved-broad, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-21, mapping: case-approved-broad, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-01-11"}
-  - {id: rv-22, mapping: case-approved-narrow, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-23, mapping: case-approved-narrow, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-01-11"}
-  - {id: rv-24, mapping: case-approved-close, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-25, mapping: case-approved-close, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-01-11"}
-  - {id: rv-26, mapping: case-approved-related, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-27, mapping: case-approved-related, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-01-11"}
-  - {id: rv-28, mapping: case-negative, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
-  - {id: rv-29, mapping: case-negative, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-01-11"}
-  - {id: rv-30, mapping: case-auto-then-approved, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-02-10"}
-  - {id: rv-31, mapping: case-auto-then-approved, reviewer: "ORCID:0000-0000-0000-0002", decision: APPROVE, reviewDate: "2027-02-11"}
-  - {id: rv-32, mapping: case-auto-rejected, reviewer: "ORCID:0000-0000-0000-0001", decision: REJECT, reviewDate: "2027-02-05", comment: Wrong condition}
+  - {id: rv-04, mapping: case-approved-successor, reviewer: "ORCID:0000-0000-0000-0003", decision: APPROVE, reviewDate: "2027-03-02"}
+  - {id: rv-05, mapping: case-retired-deleted, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
+  - {id: rv-06, mapping: case-rejected, reviewer: "ORCID:0000-0000-0000-0002", decision: REJECT, reviewDate: "2027-01-10", comment: NF1 is not the unspecified syndrome}
+  - {id: rv-07, mapping: case-rejected, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-11"}
+  - {id: rv-08, mapping: case-author-review, reviewer: "ORCID:0000-0000-0000-0009", decision: APPROVE, reviewDate: "2027-01-06"}
+  - {id: rv-09, mapping: case-approved-not-omop, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
+  - {id: rv-10, mapping: case-approved-source-concept, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
+  - {id: rv-11, mapping: case-approved-broad, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
+  - {id: rv-12, mapping: case-approved-narrow, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
+  - {id: rv-13, mapping: case-approved-close, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
+  - {id: rv-14, mapping: case-approved-related, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
+  - {id: rv-15, mapping: case-negative, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
+  - {id: rv-16, mapping: case-auto-then-approved, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-02-10"}
+  - {id: rv-17, mapping: case-auto-rejected, reviewer: "ORCID:0000-0000-0000-0001", decision: REJECT, reviewDate: "2027-02-05", comment: Wrong condition}
 
 retirements:
   - id: rt-01

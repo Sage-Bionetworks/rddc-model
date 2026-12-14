@@ -66,7 +66,7 @@ status or dates of its own; reviews and a retirement record what happens to it.
 ## Status
 
 `sql/mapping_status.sql` computes a record's status. A review counts only if its
-reviewer is not an author of the record, and each reviewer counts once. The policy
+reviewer is not an author of the record. The policy
 in force for a record is the latest one for its tool version whose `validFrom` is
 on or before the record's `mappingDate`, so a later policy does not change a
 record proposed earlier.
@@ -77,13 +77,12 @@ The first status that holds is the record's:
 | --- | --- | --- |
 | `RETIRED` | It has a retirement | Yes, as history |
 | `REJECTED` | A counted review rejects it | No |
-| `APPROVED` | Two counted reviewers approve it | Yes |
+| `APPROVED` | A counted review approves it | Yes |
 | `AUTO_APPROVED` | Its `confidence` meets the policy in force | Yes |
-| `REVIEWED` | One counted reviewer approves it | No |
 | `CANDIDATE` | None of these | No |
 
 The view also gives `approvedOn`: the record's `mappingDate` if a policy
-auto-approved it, otherwise the day of the second counted approval, whichever is
+auto-approved it, or the day of the first counted approval, whichever is
 earlier.
 
 ## What the schema checks
@@ -171,8 +170,8 @@ flowchart LR
 
 `validTo` and `replacedBy` come from the record's retirement. Each copied slot
 names its column in a `releasedAs` annotation. Nothing else is released, so the
-table does not tell an exact match from a broad one, or a reviewed record from an
-auto-approved one.
+table does not tell an exact match from a broad one, or an approved record from
+an auto-approved one.
 
 OHDSI's `NOT NULL` columns and lengths still apply. A record that breaks them,
 including a retired record that was never approved and so has no start date, makes

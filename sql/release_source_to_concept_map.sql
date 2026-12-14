@@ -8,8 +8,8 @@
 -- before running.
 --
 -- Released: APPROVED, AUTO_APPROVED and RETIRED exactMatch and broadMatch records
--- with an OMOP target (targetConceptId set). Not released: CANDIDATE, REVIEWED
--- and REJECTED records, records without targetConceptId, narrowMatch, closeMatch
+-- with an OMOP target (targetConceptId set). Not released: CANDIDATE and
+-- REJECTED records, records without targetConceptId, narrowMatch, closeMatch
 -- and relatedMatch records (a narrowMatch would record the source as something
 -- more specific than it is), and any record with predicateModifier Not. The
 -- curation fields (predicate, confidence, author, justification, tool) and the
