@@ -239,7 +239,10 @@ classes:
         range: MappingRecord
         description: >-
           The record that replaces this one, when this one was retired because
-          its target was deprecated. The release build follows these chains.
+          its target was deprecated. Only a retired record has one. What a
+          successor must be (same source code, a chain that ends in a released
+          record, no loops) is in docs/mapping_records.md; the schema cannot
+          check it.
 
     rules:
       - description: A rejected record keeps the match as a Not row.
@@ -251,6 +254,15 @@ classes:
           slot_conditions:
             predicateModifier:
               required: true
+      - description: Only a retired record names the record that replaces it.
+        preconditions:
+          slot_conditions:
+            replacedBy:
+              required: true
+        postconditions:
+          slot_conditions:
+            status:
+              equals_string: RETIRED
       - description: A retired record has an end date.
         preconditions:
           slot_conditions:
@@ -364,4 +376,4 @@ enums:
       REJECTED:
         description: The match was wrong. Kept, with predicateModifier Not, so it is not proposed again.
       RETIRED:
-        description: The target was deprecated. validTo is set and replacedBy points to the successor.
+        description: The target was deprecated. validTo is set, and replacedBy points to the successor if there is one.

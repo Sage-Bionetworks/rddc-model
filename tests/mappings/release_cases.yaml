@@ -20,7 +20,7 @@ mappings:
     status: APPROVED
     validFrom: "2027-01-01"
 
-  # Approved successor of case-retired-replaced (listed first: replacedBy is a foreign key).
+  # Approved successor of case-retired-replaced.
   - id: case-approved-successor
     sourceCode: nf_dx
     sourceVocabulary: NFDP_DIAGNOSIS

@@ -48,6 +48,7 @@ INVALID = [
     ("an empty sourceCode", change("case-approved-open", sourceCode="")),
     ("a sourceConceptId without athenaRelease", change("case-approved-not-omop", sourceConceptId=37420596)),
     ("a sourceConceptId of 0", change("case-approved-source-concept", sourceConceptId=0)),
+    ("an approved record with replacedBy", change("case-approved-open", replacedBy="case-approved-successor")),
 ]
 
 VALID = [

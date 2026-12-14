@@ -28,6 +28,7 @@ released, and which data categories and coverage domains it can represent.
 | `examples/mappings/` | Example mapping sets, checked by `make mappings` and, in Postgres, by `make mappings-sql` |
 | `sql/release_source_to_concept_map.sql` | Release query: approved and retired mapping records with an OMOP target into OHDSI's `source_to_concept_map` (Postgres) |
 | `tests/mappings/` | Release cases for the release query and the rows it must write, checked by `make mappings-sql` |
+| `docs/mapping_records.md` | The mapping record module for implementers and users of the release: what the schema and the Postgres tables check, the release into `source_to_concept_map`, and the expectations the schema cannot check |
 | `schema/croissant-1.1-context.json` | Croissant 1.1 JSON-LD context, vendored from mlcroissant 1.1.1 |
 | `schema/generated/rddc_sidecar.context.jsonld` | Sidecar JSON-LD context: Croissant's plus the RDDC terms |
 | `schema/generated/rddc_sidecar.schema.json` | Closed JSON Schema for the sidecar document |
