@@ -120,6 +120,63 @@ are not mappings to use in place of the source.
 **Not released:** candidates, reviewed and rejected records, records without a
 `targetConceptId`, and any record with `predicateModifier: Not`.
 
+```mermaid
+flowchart LR
+  rec(["MappingRecord"]) --> st{"status is APPROVED<br/>or RETIRED?"}
+  st -- yes --> pr{"predicate is exactMatch<br/>or broadMatch?"}
+  pr -- yes --> ci{"targetConceptId<br/>is set?"}
+  ci -- yes --> pm{"predicateModifier<br/>is empty?"}
+  pm -- yes --> row(["one row in<br/>source_to_concept_map"])
+  st -- no --> skip(["not released"])
+  pr -- no --> skip
+  ci -- no --> skip
+  pm -- no --> skip
+```
+
+A released record gives one row. Each column comes from one slot, with a default
+for two of them, except `invalid_reason`, which is derived from `status` and
+`replacedBy`. The schema's limit on each slot is on the left, OHDSI's column type
+on the right:
+
+```mermaid
+flowchart LR
+  subgraph rec["MappingRecord"]
+    sourceCode["sourceCode<br/>required, 1-50 chars"]
+    sourceConceptId["sourceConceptId<br/>integer, optional"]
+    sourceVocabulary["sourceVocabulary<br/>required, 1-20 chars"]
+    sourceLabel["sourceLabel<br/>optional, 1-255 chars"]
+    targetConceptId["targetConceptId<br/>integer, OMOP targets"]
+    targetVocabulary["targetVocabulary<br/>required, 1-20 chars"]
+    validFrom["validFrom<br/>date, required if released"]
+    validTo["validTo<br/>date, optional"]
+    status["status<br/>required"]
+    replacedBy["replacedBy<br/>RETIRED only"]
+  end
+  subgraph stcm["source_to_concept_map (OMOP CDM 5.4)"]
+    c1["source_code<br/>varchar(50), not null"]
+    c2["source_concept_id<br/>integer, not null"]
+    c3["source_vocabulary_id<br/>varchar(20), not null"]
+    c4["source_code_description<br/>varchar(255)"]
+    c5["target_concept_id<br/>integer, not null"]
+    c6["target_vocabulary_id<br/>varchar(20), not null"]
+    c7["valid_start_date<br/>date, not null"]
+    c8["valid_end_date<br/>date, not null"]
+    c9["invalid_reason<br/>varchar(1)"]
+  end
+  sourceCode --> c1
+  sourceConceptId -->|"0 if empty"| c2
+  sourceVocabulary --> c3
+  sourceLabel --> c4
+  targetConceptId --> c5
+  targetVocabulary --> c6
+  validFrom --> c7
+  validTo -->|"2099-12-31 if empty"| c8
+  status -->|"APPROVED: null"| c9
+  replacedBy -->|"RETIRED with it: U, without: D"| c9
+```
+
+The same, as a table:
+
 | Column | From |
 | --- | --- |
 | `source_code` | `sourceCode` |
@@ -135,9 +192,12 @@ are not mappings to use in place of the source.
 Each copied slot names its column in a `releasedAs` annotation, and
 `make mappings-sql` checks that the query and the annotations agree.
 
-The predicate, confidence, author, reviewer, justification, status and tool are
-not released. A user of `source_to_concept_map` cannot tell an exact match from a
-broad one. The predicate is kept in the mapping records and in the SSSOM export.
+The other slots are not released: `id`, the vocabulary versions, `predicate`,
+`predicateModifier`, `targetCode`, `targetLabel`, `athenaRelease`, and the
+evidence (`confidence`, `justification`, `mappingTool`, `mappingToolVersion`,
+`author`, `reviewer`). A user of `source_to_concept_map` cannot tell an exact match
+from a broad one. The predicate is kept in the mapping records and in the SSSOM
+export.
 
 OHDSI's `NOT NULL` columns and `varchar` lengths still apply when the release
 inserts. A record that breaks them makes the whole release fail instead of being
