@@ -4,9 +4,15 @@
 code to a target term, reviews that approve or reject them, retirements that end
 them, and policies that approve a tool's high-confidence records without review.
 
-This page is for implementers of a curation store, a mapping tool or the release
-build, and for users of the released `source_to_concept_map`. "Must" marks an
-expectation that neither the schema nor the store checks.
+This page is for two audiences:
+
+- **Implementers** of a curation store, a mapping tool or the release build: the
+  whole page. "Must" marks an expectation that neither the schema nor the store
+  checks.
+- **Users of the released mappings**, mainly an OMOP ETL reading OHDSI's
+  `source_to_concept_map`: [the release](#the-release-into-source_to_concept_map)
+  says which records become rows and where each column comes from, and
+  [using the released rows](#using-the-released-rows) says how to read them.
 
 ## Files
 
