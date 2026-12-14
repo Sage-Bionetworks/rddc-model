@@ -1,0 +1,484 @@
+id: https://w3id.org/rddc/mappings
+name: rddc-mappings
+title: RDDC curated term mappings
+version: 0.1.0
+description: >-
+  Curated term mappings for RDDC processing and harmonization. Code mappings
+  only: a record maps a whole source code, not a span of free text. A mapping
+  set holds four kinds of immutable entry:
+  mapping records (one mapping from a source code to a target term, with its
+  evidence and vocabulary versions), reviews (one reviewer's decision on one
+  record), retirements (the end of a released record) and auto-approval
+  policies (the confidence at which one tool version's records are approved
+  without review). A record's status is not stored: sql/mapping_status.sql
+  computes it from the other entries. A record is approved once a reviewer
+  other than its authors has approved it, auto-approved if a policy covers it,
+  and rejected once any review rejects it; any other record stays a
+  candidate. Slots follow SSSOM (Simple Standard for Sharing
+  Ontological Mappings) through slot_uri. Records are not OMOP-specific: a
+  target can be any vocabulary (SNOMED CT, HPO, MONDO, ...), and the OMOP
+  fields (targetConceptId, sourceConceptId, athenaRelease) are filled only for
+  OMOP targets.
+
+  The released table the OMOP ETL reads is OHDSI's own source_to_concept_map,
+  so it is not redefined here. Each release is a versioned build of the whole
+  table from the entries as they stand, so a later release can differ from an
+  earlier one. The release build (sql/release_source_to_concept_map.sql)
+  writes one row per approved, auto-approved or retired exactMatch or
+  broadMatch record that has an OMOP target and no predicateModifier. Each
+  slot that carries over names its column in the releasedAs annotation, and
+  its length limit is that column's; an empty sourceConceptId is released as
+  0. Three columns come from the computed status: valid_start_date is the day
+  the record was approved (for an auto-approved record, its mappingDate),
+  valid_end_date its retirement's validTo (2099-12-31 while open), and
+  invalid_reason is null for an approved or auto-approved record, "U" for a
+  retired one with replacedBy and "D" for a retired one without.
+  docs/mapping_records.md describes the module, the release and what the
+  schema cannot check.
+
+license: https://creativecommons.org/publicdomain/zero/1.0/
+
+prefixes:
+  rddc: https://w3id.org/rddc/vocab/
+  linkml: https://w3id.org/linkml/
+  sssom: https://w3id.org/sssom/
+  semapv: https://w3id.org/semapv/vocab/
+  skos: http://www.w3.org/2004/02/skos/core#
+  dct: http://purl.org/dc/terms/
+  owl: http://www.w3.org/2002/07/owl#
+  ORCID: https://orcid.org/
+
+default_prefix: rddc
+default_range: string
+
+imports:
+  - linkml:types
+
+# ---------------------------------------------------------------------------
+classes:
+
+  MappingSet:
+    tree_root: true
+    class_uri: sssom:MappingSet
+    description: >-
+      A set of curated mappings, such as all mappings from one local
+      vocabulary, with their reviews, retirements and auto-approval policies.
+      Its records export to one SSSOM/TSV file.
+    attributes:
+      mappingSetId:
+        identifier: true
+        range: uri
+        slot_uri: sssom:mapping_set_id
+        description: Persistent identifier of the mapping set.
+      title:
+        slot_uri: dct:title
+        description: Short human-readable name of the mapping set.
+      mappings:
+        range: MappingRecord
+        multivalued: true
+        inlined_as_list: true
+        slot_uri: sssom:mappings
+        description: The mapping records in the set.
+      reviews:
+        range: MappingReview
+        multivalued: true
+        inlined_as_list: true
+        description: The reviews of the set's records.
+      retirements:
+        range: MappingRetirement
+        multivalued: true
+        inlined_as_list: true
+        description: The retirements of the set's records.
+      autoApprovalPolicies:
+        range: AutoApprovalPolicy
+        multivalued: true
+        inlined_as_list: true
+        description: The auto-approval policies for the tools that propose the set's records.
+
+  MappingRecord:
+    class_uri: sssom:Mapping
+    description: >-
+      One mapping from a source code to a target term, as a tool or a curator
+      proposed it, with its evidence and vocabulary versions. Immutable:
+      reviews and a retirement refer to it, and a correction is a new record.
+    attributes:
+      id:
+        identifier: true
+        slot_uri: sssom:record_id
+        description: Stable identifier of this mapping record.
+
+      # --- Source
+      sourceCode:
+        required: true
+        pattern: "^.{1,50}$"
+        slot_uri: sssom:subject_id
+        description: >-
+          The source code being mapped, as it appears in the source data. At
+          most 50 characters, the length of source_to_concept_map.source_code.
+        annotations:
+          releasedAs: source_to_concept_map.source_code
+      sourceVocabulary:
+        required: true
+        slot_uri: sssom:subject_source
+        pattern: "^.{1,20}$"
+        description: >-
+          The vocabulary the source code belongs to. For a local code, the
+          local vocabulary's id (e.g. NFDP_DIAGNOSIS). At most 20 characters,
+          the length of source_to_concept_map.source_vocabulary_id.
+        annotations:
+          releasedAs: source_to_concept_map.source_vocabulary_id
+      sourceVocabularyVersion:
+        recommended: true
+        slot_uri: sssom:subject_source_version
+        description: Release of the source vocabulary the code was taken from.
+      sourceLabel:
+        slot_uri: sssom:subject_label
+        pattern: "^.{1,255}$"
+        description: >-
+          Label of the source code. At most 255 characters, the length of
+          source_to_concept_map.source_code_description.
+        annotations:
+          releasedAs: source_to_concept_map.source_code_description
+      sourceConceptId:
+        range: integer
+        minimum_value: 1
+        description: >-
+          OMOP targets only: the concept_id of the source code itself, from the
+          Athena release in athenaRelease, when Athena has the source code (e.g.
+          an HPO or ICD-10-CM code). Usually not a standard concept, which is
+          why the record maps it. Empty for a local code Athena does not have;
+          the release then writes 0. Local concepts (2,000,000,000 and up) are
+          not used.
+        annotations:
+          releasedAs: source_to_concept_map.source_concept_id
+
+      # --- Relationship
+      predicate:
+        required: true
+        range: MappingPredicateEnum
+        slot_uri: sssom:predicate_id
+        description: >-
+          How the source relates to the target. Only exactMatch and broadMatch
+          are released to source_to_concept_map: a narrowMatch would record the
+          source as something more specific than it is, and closeMatch and
+          relatedMatch are not mappings to use in place of the source.
+      predicateModifier:
+        range: PredicateModifierEnum
+        slot_uri: sssom:predicate_modifier
+        description: >-
+          Not, for a negative mapping a curator asserts on purpose: the source
+          does not stand in the predicate's relation to the target. Never
+          released. A rejected proposal does not get Not; its rejection is a
+          review.
+
+      # --- Target
+      targetCode:
+        required: true
+        slot_uri: sssom:object_id
+        description: >-
+          The target term's code in its vocabulary (e.g. 92824003 in SNOMED CT,
+          HP:0001250 in HPO).
+      targetVocabulary:
+        required: true
+        slot_uri: sssom:object_source
+        pattern: "^.{1,20}$"
+        description: >-
+          The target vocabulary. For an OMOP target, the OHDSI vocabulary_id
+          (e.g. SNOMED). At most 20 characters, the length of
+          source_to_concept_map.target_vocabulary_id.
+        annotations:
+          releasedAs: source_to_concept_map.target_vocabulary_id
+      targetVocabularyVersion:
+        recommended: true
+        slot_uri: sssom:object_source_version
+        description: >-
+          Edition of the target vocabulary the target was taken from (e.g.
+          SNOMED CT US 20260301). Codes can be added, retired or changed between
+          releases.
+      targetLabel:
+        slot_uri: sssom:object_label
+        description: Label of the target term.
+      targetConceptId:
+        range: integer
+        minimum_value: 1
+        description: >-
+          OMOP targets only: the standard concept_id of the target, from the
+          Athena release in athenaRelease.
+        annotations:
+          releasedAs: source_to_concept_map.target_concept_id
+      athenaRelease:
+        description: >-
+          OMOP targets only: the OHDSI Standardized Vocabularies release
+          (Athena) that targetConceptId and sourceConceptId come from.
+          Required when either is set.
+
+      # --- Evidence and provenance
+      confidence:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        slot_uri: sssom:confidence
+        description: >-
+          Confidence that the mapping is correct, from 0 to 1, as the tool or
+          curator who proposed it gave it. A tool's record at or above the
+          minimumConfidence of the AutoApprovalPolicy in force for its tool
+          version is auto-approved.
+      justification:
+        required: true
+        range: MappingJustificationEnum
+        slot_uri: sssom:mapping_justification
+        description: How the mapping was made.
+      mappingTool:
+        slot_uri: sssom:mapping_tool
+        description: >-
+          The tool or model that proposed the mapping (e.g. Netrias model).
+          Empty for a manual mapping.
+      mappingToolVersion:
+        slot_uri: sssom:mapping_tool_version
+        description: >-
+          Version of the mapping tool or model. Required when mappingTool is
+          set, since a confidence score only holds for the version that made it.
+      author:
+        multivalued: true
+        range: uriorcurie
+        pattern: "^ORCID:\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+        slot_uri: sssom:author_id
+        description: >-
+          People who proposed the mapping, as ORCID CURIEs. Empty when a tool
+          proposed it. An author's approval of their own record does not count;
+          an author's rejection does.
+      mappingDate:
+        required: true
+        range: date
+        slot_uri: sssom:mapping_date
+        description: >-
+          The day the mapping was proposed. It decides which auto-approval
+          policy applies, and is the approval date of an auto-approved record.
+
+    rules:
+      - description: A source concept_id names the Athena release it comes from.
+        preconditions:
+          slot_conditions:
+            sourceConceptId:
+              required: true
+        postconditions:
+          slot_conditions:
+            athenaRelease:
+              required: true
+      - description: An OMOP concept_id names the Athena release it comes from.
+        preconditions:
+          slot_conditions:
+            targetConceptId:
+              required: true
+        postconditions:
+          slot_conditions:
+            athenaRelease:
+              required: true
+      - description: A tool or model is recorded with its version.
+        preconditions:
+          slot_conditions:
+            mappingTool:
+              required: true
+        postconditions:
+          slot_conditions:
+            mappingToolVersion:
+              required: true
+
+  MappingReview:
+    description: >-
+      One reviewer's decision on one mapping record. Immutable. One approval
+      from a reviewer who is not an author of the record approves it; one
+      rejection, by anyone including an author, rejects it for good.
+    attributes:
+      id:
+        identifier: true
+        description: Stable identifier of this review.
+      mapping:
+        required: true
+        range: MappingRecord
+        description: The record reviewed.
+      reviewer:
+        required: true
+        range: uriorcurie
+        pattern: "^ORCID:\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+        slot_uri: sssom:reviewer_id
+        description: The curator who made the decision, as an ORCID CURIE.
+      decision:
+        required: true
+        range: ReviewDecisionEnum
+        description: Whether the reviewer approves or rejects the record as it is.
+      reviewDate:
+        required: true
+        range: date
+        slot_uri: sssom:review_date
+        description: >-
+          The day of the decision. The record's approval date, the release's
+          valid_start_date, is the day of its first counted approval.
+      comment:
+        slot_uri: sssom:comment
+        description: Why the reviewer decided as they did.
+
+  MappingRetirement:
+    description: >-
+      The end of a released (approved or auto-approved) mapping record,
+      because its target was deprecated or the record was wrong. Immutable; a
+      record has at most one. A correction is
+      a new record that the retirement names in replacedBy.
+    attributes:
+      id:
+        identifier: true
+        description: Stable identifier of this retirement.
+      mapping:
+        required: true
+        range: MappingRecord
+        description: The record retired.
+      validTo:
+        required: true
+        range: date
+        description: The last day the record applies.
+        annotations:
+          releasedAs: source_to_concept_map.valid_end_date
+      replacedBy:
+        range: MappingRecord
+        description: >-
+          The record that replaces the retired one, if there is one. What a
+          successor must be (same source code, a chain that ends in a released
+          record, no loops) is in docs/mapping_records.md; the schema cannot
+          check it.
+      reason:
+        required: true
+        range: RetirementReasonEnum
+        description: Why the record was retired.
+      retiredBy:
+        required: true
+        range: uriorcurie
+        pattern: "^ORCID:\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+        description: The curator who retired the record, as an ORCID CURIE.
+      comment:
+        description: More on why the record was retired.
+
+  AutoApprovalPolicy:
+    description: >-
+      The confidence at or above which one version of one mapping tool is
+      trusted without review, from a given day. Immutable. A tool's record is
+      auto-approved under the policy for its
+      mappingTool and mappingToolVersion with the latest validFrom on or before
+      the record's mappingDate, if its confidence is at least that policy's
+      minimumConfidence and no reviewer has rejected it. A later policy does
+      not change records proposed earlier; to withdraw released records, retire
+      them.
+    attributes:
+      id:
+        identifier: true
+        description: Stable identifier of this policy.
+      mappingTool:
+        required: true
+        description: The tool or model, as records name it in mappingTool.
+      mappingToolVersion:
+        required: true
+        description: The tool version, as records name it in mappingToolVersion.
+      minimumConfidence:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: >-
+          The lowest confidence that is auto-approved. Empty to stop
+          auto-approving this tool version's records proposed from validFrom on.
+      validFrom:
+        required: true
+        range: date
+        description: >-
+          The first mappingDate the policy applies to. Records proposed earlier
+          stay under the policy in force when they were proposed, if any.
+      setBy:
+        required: true
+        range: uriorcurie
+        pattern: "^ORCID:\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+        description: The curator who set the policy, as an ORCID CURIE.
+      comment:
+        description: Why this cutoff, for example the evaluation it is based on.
+
+# ---------------------------------------------------------------------------
+enums:
+
+  MappingPredicateEnum:
+    description: SKOS mapping relations, as SSSOM uses them.
+    permissible_values:
+      skos:exactMatch:
+        meaning: skos:exactMatch
+        description: Source and target mean the same thing.
+      skos:closeMatch:
+        meaning: skos:closeMatch
+        description: Source and target are close enough to use interchangeably in some applications.
+      skos:broadMatch:
+        meaning: skos:broadMatch
+        description: The target is broader than the source.
+      skos:narrowMatch:
+        meaning: skos:narrowMatch
+        description: The target is narrower than the source.
+      skos:relatedMatch:
+        meaning: skos:relatedMatch
+        description: Source and target are associated, but neither is broader.
+
+  PredicateModifierEnum:
+    description: SSSOM predicate modifier.
+    permissible_values:
+      Not:
+        description: Negates the predicate, recording that the match does not hold.
+
+  MappingJustificationEnum:
+    description: How a mapping was made, from the Semantic Mapping Vocabulary (SEMAPV).
+    permissible_values:
+      semapv:ManualMappingCuration:
+        meaning: semapv:ManualMappingCuration
+        description: A person made the mapping.
+      semapv:LexicalMatching:
+        meaning: semapv:LexicalMatching
+        description: Matched on labels or synonyms.
+      semapv:MachineLearningBasedMatching:
+        meaning: semapv:MachineLearningBasedMatching
+        description: Proposed by a trained model, such as the Netrias model.
+      semapv:MappingChaining:
+        meaning: semapv:MappingChaining
+        description: Derived by chaining other mappings (e.g. local code to ICD-10-CM to SNOMED CT).
+      semapv:UnspecifiedMatching:
+        meaning: semapv:UnspecifiedMatching
+        description: How the mapping was made is not known.
+
+  ReviewDecisionEnum:
+    description: A reviewer's decision on a mapping record.
+    permissible_values:
+      APPROVE:
+        description: The record is right as it is.
+      REJECT:
+        description: >-
+          The record is wrong. Final for this record: it is kept, so the same
+          match is not proposed again, and a corrected mapping is a new record.
+
+  RetirementReasonEnum:
+    description: Why an approved or auto-approved mapping record was retired.
+    permissible_values:
+      TARGET_DEPRECATED:
+        description: The target concept was deprecated in a later vocabulary release.
+      CORRECTED:
+        description: The record was wrong; replacedBy names the corrected record, if there is one.
+
+  MappingStatusEnum:
+    description: >-
+      Where a mapping record is in review. Not stored: sql/mapping_status.sql
+      computes it from the record's reviews, retirement and auto-approval
+      policy, counting only approvals by someone other than the record's
+      authors. A status earlier in this list wins.
+    permissible_values:
+      RETIRED:
+        description: Has a retirement. Released as history, with validTo and replacedBy from the retirement.
+      REJECTED:
+        description: A rejection. Not released, and kept so the same match is not proposed again.
+      APPROVED:
+        description: Approved by a reviewer. Released.
+      AUTO_APPROVED:
+        description: >-
+          A tool's record at or above the minimumConfidence of the auto-approval
+          policy in force on its mappingDate. Released without review.
+      CANDIDATE:
+        description: Not approved, rejected or auto-approved. Never released.

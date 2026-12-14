@@ -1,0 +1,23 @@
+id	status	approvedOn
+case-approved-open	APPROVED	2027-01-10
+case-retired-replaced	RETIRED	2027-01-10
+case-approved-successor	APPROVED	2027-03-02
+case-retired-deleted	RETIRED	2027-01-10
+case-rejected	REJECTED	
+case-candidate	CANDIDATE	
+case-author-review	CANDIDATE	
+case-author-rejected	REJECTED	
+case-approved-not-omop	APPROVED	2027-01-10
+case-approved-source-concept	APPROVED	2027-01-10
+case-approved-broad	APPROVED	2027-01-10
+case-approved-narrow	APPROVED	2027-01-10
+case-approved-close	APPROVED	2027-01-10
+case-approved-related	APPROVED	2027-01-10
+case-negative	APPROVED	2027-01-10
+case-auto-approved	AUTO_APPROVED	2027-02-01
+case-auto-then-approved	APPROVED	2027-02-01
+case-auto-below-cutoff	CANDIDATE	
+case-auto-before-policy	CANDIDATE	
+case-auto-after-stop	CANDIDATE	
+case-auto-other-version	CANDIDATE	
+case-auto-rejected	REJECTED	

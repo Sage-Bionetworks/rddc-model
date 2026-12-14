@@ -5,6 +5,15 @@ LinkML, with examples and the documentation site. The schema defines the fields
 and validation rules. Tools live in separate repositories and use tagged releases
 of this model.
 
+It holds three parts, used by different RDDC components:
+
+- **Deposit sidecar** (`schema/rddc_sidecar.yaml`, `schema/data.yaml`,
+  `schema/core.yaml`): describes a data deposit and its files. Used at intake.
+- **Standards registry** (`schema/standards.yaml`, `src/data/`): the standards
+  considered for incoming clinical data. See [Standards Registry](#standards-registry).
+- **Curated term mappings** (`schema/mappings.yaml`): a specialized module for
+  processing and harmonization. See [Curated term mappings](#curated-term-mappings).
+
 A sidecar describes one data deposit. It is a JSON-LD document and a valid
 [Croissant 1.1](https://docs.mlcommons.org/croissant/docs/croissant-spec-1.1.html)
 dataset, extended with RDDC terms. Every file is a `cr:FileObject` and every
@@ -148,6 +157,45 @@ linkml validate schema/standards.yaml # schema against the LinkML metamodel
 linkml-lint --config .linkml-lint.yaml schema/standards.yaml
 make data # the data: merges src/data/*.yaml and validates it as a StandardsCatalog
 ```
+
+## Curated term mappings
+
+`schema/mappings.yaml` (`rddc-mappings`) is a specialized module for the
+processing and harmonization component, separate from the deposit sidecar:
+neither imports the other. It specifies curated mappings from source codes to
+standard terms, with their reviews, retirements and auto-approval policies. It is
+for code mappings only; normalizing free text, such as phrases located by span
+offsets, needs its own schema. All entries are immutable, and a record's status
+is computed from the others.
+Approved, auto-approved and retired records with an OMOP target are released into
+OHDSI's `source_to_concept_map`. The module is versioned and tagged with the rest
+of the repository.
+
+[docs/mapping_records.md](docs/mapping_records.md) is the reference for
+implementers of a curation store, a mapping tool or the release build, and for
+users of the released table.
+
+| Path | What |
+| --- | --- |
+| `schema/mappings.yaml` | The LinkML module. Slots that carry over to `source_to_concept_map` name their column in a `releasedAs` annotation |
+| `sql/mapping_store.sql` | Store rules for the generated Postgres tables: immutable entries, one retirement per record, one policy per tool version and day |
+| `sql/mapping_status.sql` | The `mapping_status` view: each record's status and approval date |
+| `sql/release_source_to_concept_map.sql` | Release query: approved, auto-approved and retired exact and broad matches with an OMOP target into `source_to_concept_map` (Postgres) |
+| `examples/mappings/` | Example mapping sets |
+| `tests/mappings/` | Release cases, with the status and released rows each must give |
+| `scripts/check_mappings.py` | Validates the mapping sets, plus mutations that must fail or pass (`make mappings`) |
+| `scripts/check_mappings_sql.py` | Checks the generated Postgres tables, store rules, status view and release against OHDSI's CDM v5.4.3 DDL (`make mappings-sql`) |
+| `docs/mapping_records.md` | The module for implementers and users of the release |
+
+### Check
+
+```bash
+pip install "linkml==1.11.1" psycopg2-binary
+make mappings       # example mapping sets and release cases against MappingSet, plus mutations that must fail or pass
+make mappings-sql   # Postgres tables, store rules, status view and the release into source_to_concept_map (needs a Postgres server; set MAPPINGS_DATABASE_URL)
+```
+
+CI runs both, `make mappings-sql` against a Postgres 17 service.
 
 ## Funding
 
