@@ -4,7 +4,7 @@ title: RDDC curated term mappings
 version: 0.1.0
 description: >-
   Curated term mappings for RDDC processing and harmonization. A mapping set
-  holds four kinds of entry, each written once and never changed or deleted:
+  holds four kinds of immutable entry:
   mapping records (one mapping from a source code to a target term, with its
   evidence and vocabulary versions), reviews (one reviewer's decision on one
   record), retirements (the end of a released record) and auto-approval
@@ -96,9 +96,8 @@ classes:
     class_uri: sssom:Mapping
     description: >-
       One mapping from a source code to a target term, as a tool or a curator
-      proposed it, with its evidence and vocabulary versions. Written once and
-      never changed or deleted: reviews and a retirement refer to it, and a
-      correction is a new record.
+      proposed it, with its evidence and vocabulary versions. Immutable:
+      reviews and a retirement refer to it, and a correction is a new record.
     attributes:
       id:
         identifier: true
@@ -146,7 +145,7 @@ classes:
           an HPO or ICD-10-CM code). Usually not a standard concept, which is
           why the record maps it. Empty for a local code Athena does not have;
           the release then writes 0. Local concepts (2,000,000,000 and up) are
-          not used yet.
+          not used.
         annotations:
           releasedAs: source_to_concept_map.source_concept_id
 
@@ -281,8 +280,8 @@ classes:
 
   MappingReview:
     description: >-
-      One reviewer's decision on one mapping record. Written once and never
-      changed or deleted. Two approvals from different reviewers, neither an
+      One reviewer's decision on one mapping record. Immutable. Two approvals
+      from different reviewers, neither an
       author of the record, approve it; one rejection rejects it for good.
     attributes:
       id:
@@ -315,8 +314,8 @@ classes:
   MappingRetirement:
     description: >-
       The end of a released (approved or auto-approved) mapping record,
-      because its target was deprecated or the record was wrong. Written once
-      and never changed or deleted; a record has at most one. A correction is
+      because its target was deprecated or the record was wrong. Immutable; a
+      record has at most one. A correction is
       a new record that the retirement names in replacedBy.
     attributes:
       id:
@@ -353,8 +352,8 @@ classes:
   AutoApprovalPolicy:
     description: >-
       The confidence at or above which one version of one mapping tool is
-      trusted without review, from a given day. Written once and never changed
-      or deleted. A tool's record is auto-approved under the policy for its
+      trusted without review, from a given day. Immutable. A tool's record is
+      auto-approved under the policy for its
       mappingTool and mappingToolVersion with the latest validFrom on or before
       the record's mappingDate, if its confidence is at least that policy's
       minimumConfidence and no reviewer has rejected it. A later policy does

@@ -8,7 +8,7 @@ The script downloads OHDSI's OMOP CDM 5.4 Postgres DDL from CommonDataModel tag
 v5.4.3 and checks it against a pinned SHA-256; set OHDSI_CDM_DDL to a local copy
 of that file to skip the download.
 
-Covers schema/mappings.yaml and the SQL in sql/: mapping_store.sql (add-only
+Covers schema/mappings.yaml and the SQL in sql/: mapping_store.sql (immutable
 tables), mapping_status.sql (the computed status) and
 release_source_to_concept_map.sql. The tables go in two scratch Postgres schemas,
 dropped at the end:
@@ -86,8 +86,8 @@ OHDSI_DDL_SHA256 = "c340fc1723cc71c411aa7d5d67844882ec720bed1135eca2b8a9029d0a3e
 MAPPING_DB = "rddc_mappings_check"
 CDM_DB = "rddc_mappings_check_cdm"
 
-ADD_ONLY_TABLES = ["MappingRecord", "MappingRecord_author", "MappingReview", "MappingRetirement", "AutoApprovalPolicy"]
-ADD_ONLY_MESSAGE = "written once and never changed or deleted"
+IMMUTABLE_TABLES = ["MappingRecord", "MappingRecord_author", "MappingReview", "MappingRetirement", "AutoApprovalPolicy"]
+IMMUTABLE_MESSAGE = "mapping entries are immutable"
 
 # One valid entry of each kind, written by seed(); the cases below add one more that changes one thing.
 RECORD = {
@@ -220,7 +220,7 @@ def reset(admin, mapping_sql, table_ddl):
         con.exec_driver_sql(render(table_ddl))
         con.execute(text(f"SET LOCAL search_path TO {MAPPING_DB}"))
         # Through the driver's cursor without parameters, so a % in the SQL (the
-        # add-only trigger's message) is not read as a parameter marker.
+        # immutability trigger's message) is not read as a parameter marker.
         cursor = con.connection.cursor()
         for sql in mapping_sql:
             cursor.execute(sql)
@@ -341,7 +341,7 @@ def main():
             else:
                 failures.append(f"Postgres accepted {label}")
 
-        for table in ADD_ONLY_TABLES:
+        for table in IMMUTABLE_TABLES:
             column = "MappingRecord_id" if table == "MappingRecord_author" else "id"
             for verb, sql in (
                 ("update", f'UPDATE "{table}" SET "{column}" = "{column}"'),
@@ -352,10 +352,10 @@ def main():
                     with engine.begin() as con:
                         con.execute(text(sql))
                 except SQLAlchemyError as e:
-                    if ADD_ONLY_MESSAGE in str(e.orig or e):
+                    if IMMUTABLE_MESSAGE in str(e.orig or e):
                         print(f"ok  Postgres will not {verb} {table}")
                     else:
-                        failures.append(f"{verb} {table} failed, but not as an add-only table: {e.orig or e}")
+                        failures.append(f"{verb} {table} failed, but not as an immutable table: {e.orig or e}")
                 else:
                     failures.append(f"Postgres let a statement {verb} {table}")
         try:

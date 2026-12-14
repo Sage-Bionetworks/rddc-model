@@ -44,7 +44,7 @@ mappings:
     mappingToolVersion: 1.4.0
     mappingDate: "2026-12-14"
 
-  # A curator's mapping to HPO. Not reviewed yet: a candidate.
+  # A curator's mapping to HPO. Not reviewed: a candidate.
   - id: nfdp-dx-0003
     sourceCode: cafe_au_lait
     sourceVocabulary: NFDP_DIAGNOSIS

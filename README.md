@@ -161,27 +161,22 @@ make data # the data: merges src/data/*.yaml and validates it as a StandardsCata
 ## Curated term mappings
 
 `schema/mappings.yaml` (`rddc-mappings`) is a specialized module for the
-processing and harmonization component, separate from the deposit sidecar. It
-imports none of the other modules, and they do not use it. It records curated
-mappings from source codes to standard terms. A `MappingSet` holds mapping
-records (a source code mapped to a target term, with its evidence and
-vocabulary versions), the reviews that approve or reject them, the retirements
-that end them, and auto-approval policies for high-confidence tool output. Every
-entry is written once and never changed; a record's status is computed from the
-others. Slots follow SSSOM. Approved, auto-approved and retired records with an
-OMOP target are released into OHDSI's own `source_to_concept_map` for the OMOP
-ETL. The module is versioned and tagged with the rest of the repository.
+processing and harmonization component, separate from the deposit sidecar:
+neither imports the other. It specifies curated mappings from source codes to
+standard terms, with their reviews, retirements and auto-approval policies. All
+entries are immutable, and a record's status is computed from the others.
+Approved, auto-approved and retired records with an OMOP target are released into
+OHDSI's `source_to_concept_map`. The module is versioned and tagged with the rest
+of the repository.
 
 [docs/mapping_records.md](docs/mapping_records.md) is the reference for
 implementers of a curation store, a mapping tool or the release build, and for
-users of the released table. It covers the entries, how status is computed,
-what the schema and the Postgres tables check, the release, and the expectations
-neither checks.
+users of the released table.
 
 | Path | What |
 | --- | --- |
 | `schema/mappings.yaml` | The LinkML module. Slots that carry over to `source_to_concept_map` name their column in a `releasedAs` annotation |
-| `sql/mapping_store.sql` | Store rules for the generated Postgres tables: entries are add-only, one retirement per record, one policy per tool version and day |
+| `sql/mapping_store.sql` | Store rules for the generated Postgres tables: immutable entries, one retirement per record, one policy per tool version and day |
 | `sql/mapping_status.sql` | The `mapping_status` view: each record's status and approval date |
 | `sql/release_source_to_concept_map.sql` | Release query: approved, auto-approved and retired exact and broad matches with an OMOP target into `source_to_concept_map` (Postgres) |
 | `examples/mappings/` | Example mapping sets |
