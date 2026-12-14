@@ -107,8 +107,10 @@ each entry against the schema before writing it.
 
 ## The release into source_to_concept_map
 
-The OMOP ETL reads OHDSI's own `source_to_concept_map` (OMOP CDM 5.4), which this
-module does not redefine. `sql/release_source_to_concept_map.sql` appends to it.
+The OMOP ETL reads OHDSI's own
+[`source_to_concept_map`](https://ohdsi.github.io/CommonDataModel/cdm54.html#source_to_concept_map)
+(OMOP CDM 5.4), which this module does not redefine.
+`sql/release_source_to_concept_map.sql` appends to it.
 Only `exactMatch` and `broadMatch` are released: a `narrowMatch` would record the
 source as something more specific than it is, and `closeMatch` and `relatedMatch`
 are not substitutes for the source.
@@ -248,3 +250,25 @@ A record exports with `reviewer_id` from its counted approvals, `review_date` fr
 | --- | --- |
 | `make mappings` | The examples and release cases against the schema, and mutations that must fail or pass |
 | `make mappings-sql` | In Postgres: the tables, store rules, status view and release, against the release cases and OHDSI's DDL |
+
+## References
+
+- OMOP CDM 5.4
+  [`source_to_concept_map`](https://ohdsi.github.io/CommonDataModel/cdm54.html#source_to_concept_map):
+  the release target and its columns. The checks use the Postgres DDL from CDM
+  [v5.4.3](https://github.com/OHDSI/CommonDataModel/releases/tag/v5.4.3).
+- The Book of OHDSI:
+  [Standardized Vocabularies](https://ohdsi.github.io/TheBookOfOhdsi/StandardizedVocabularies.html)
+  for standard concepts, validity dates and `invalid_reason`, and
+  [Create the Code Mappings](https://ohdsi.github.io/TheBookOfOhdsi/ExtractTransformLoad.html#step-2-create-the-code-mappings)
+  for how an ETL uses `source_to_concept_map`.
+- [Athena](https://athena.ohdsi.org/): the vocabulary releases named in
+  `athenaRelease`.
+- [SqlRender](https://ohdsi.github.io/SqlRender/): the `@` placeholders in the SQL.
+- [SSSOM](https://w3id.org/sssom): the mapping standard the slots follow.
+- [SKOS mapping properties](https://www.w3.org/TR/skos-reference/#mapping): what
+  `exactMatch`, `broadMatch` and the other predicates mean.
+- LinkML [rules](https://linkml.io/linkml/schemas/advanced.html#rules), used for the
+  conditional requirements, and the
+  [SQL generator](https://linkml.io/linkml/generators/sqltable.html) that makes the
+  Postgres tables.
