@@ -106,6 +106,20 @@ mappings:
     author: ["ORCID:0000-0000-0000-0009"]
     mappingDate: "2027-01-05"
 
+  # Rejected by its author, then approved by a reviewer: an author's rejection
+  # counts, so REJECTED.
+  - id: case-author-rejected
+    sourceCode: nf2_other
+    sourceVocabulary: NFDP_DIAGNOSIS
+    predicate: skos:exactMatch
+    targetCode: "92503002"
+    targetVocabulary: SNOMED
+    targetConceptId: 380975
+    athenaRelease: v5.0 29-AUG-26
+    justification: semapv:ManualMappingCuration
+    author: ["ORCID:0000-0000-0000-0009"]
+    mappingDate: "2027-01-05"
+
   # Approved, non-OMOP target (no concept id): not released.
   - id: case-approved-not-omop
     sourceCode: cafe_au_lait
@@ -324,6 +338,8 @@ reviews:
   - {id: rv-15, mapping: case-negative, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
   - {id: rv-16, mapping: case-auto-then-approved, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-02-10"}
   - {id: rv-17, mapping: case-auto-rejected, reviewer: "ORCID:0000-0000-0000-0001", decision: REJECT, reviewDate: "2027-02-05", comment: Wrong condition}
+  - {id: rv-18, mapping: case-author-rejected, reviewer: "ORCID:0000-0000-0000-0009", decision: REJECT, reviewDate: "2027-01-06", comment: Proposed by mistake}
+  - {id: rv-19, mapping: case-author-rejected, reviewer: "ORCID:0000-0000-0000-0001", decision: APPROVE, reviewDate: "2027-01-10"}
 
 retirements:
   - id: rt-01

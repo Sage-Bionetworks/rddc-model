@@ -2,9 +2,11 @@
 --
 -- Reads the tables the LinkML SQL generator makes from schema/mappings.yaml
 -- (gen-sqltables --dialect postgresql) and the mapping_status view
--- (sql/mapping_status.sql) in @mappingDatabaseSchema, and appends to
+-- (sql/mapping_status.sql) in @mappingDatabaseSchema, and inserts into
 -- source_to_concept_map, created from OHDSI's own DDL, in @cdmDatabaseSchema.
--- Postgres. The placeholders follow OHDSI's SqlRender convention; replace them
+-- Each release is a versioned build of the whole table, so the table must be
+-- empty: the query does not replace rows, and OHDSI's table has no key that
+-- would stop a second run duplicating them. Postgres. The placeholders follow OHDSI's SqlRender convention; replace them
 -- before running.
 --
 -- Released: APPROVED, AUTO_APPROVED and RETIRED exactMatch and broadMatch records
@@ -25,7 +27,7 @@
 -- OHDSI's NOT NULL columns and varchar lengths apply, so the insert fails, rather
 -- than dropping the record, if a released record has a code, vocabulary id or
 -- label longer than the column allows, or was retired without ever being approved
--- (no approvedOn). The schema's patterns and the store's rules keep such records
+-- or after a rejection (no approvedOn). The schema's patterns and the store's rules keep such records
 -- out; this is the backstop.
 
 INSERT INTO @cdmDatabaseSchema.source_to_concept_map (

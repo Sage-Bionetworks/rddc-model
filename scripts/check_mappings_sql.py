@@ -42,7 +42,8 @@ The checks:
      or truncated; a mapping set's title can be updated.
   6. The release fails, rather than dropping the record, for a released record
      OHDSI's table cannot hold: a code, vocabulary id or label longer than its
-     column, or a retirement of a record that was never approved (no start date).
+     column, or a retirement of a record that was never approved or is rejected
+     (no start date).
 
 The generated DDL does not carry the schema's rules, patterns or ranges;
 `make mappings` checks those. Exits non-zero, listing each failure, if any check fails.
@@ -57,6 +58,7 @@ import os
 import re
 import sys
 import urllib.request
+from collections import Counter
 
 from linkml.generators.sqltablegen import SQLTableGenerator
 from linkml.utils.sqlutils import SQLStore
@@ -104,7 +106,8 @@ RECORD = {
 }
 REVIEW = {"id": "check-review-1", "mapping": "check-0001", "reviewer": "ORCID:0000-0000-0000-0001",
           "decision": "APPROVE", "reviewDate": "2027-01-10"}
-REVIEW_2 = REVIEW | {"id": "check-review-2", "reviewer": "ORCID:0000-0000-0000-0002", "reviewDate": "2027-01-11"}
+REJECTION = REVIEW | {"id": "check-review-2", "reviewer": "ORCID:0000-0000-0000-0002", "decision": "REJECT",
+                      "reviewDate": "2027-01-11"}
 RETIREMENT = {"id": "check-retirement-1", "mapping": "check-0001", "validTo": "2027-06-30",
               "reason": "TARGET_DEPRECATED", "retiredBy": "ORCID:0000-0000-0000-0001"}
 POLICY = {"id": "check-policy-1", "mappingTool": "Netrias model", "mappingToolVersion": "1.4.0",
@@ -124,12 +127,16 @@ REJECTED = [
     ("a second policy for a tool version on the same day", "AutoApprovalPolicy", POLICY | {"id": "check-policy-9"}),
 ]
 
+# (what the case is, slots changed on RECORD, the entries written after it)
+APPROVED = [("MappingReview", REVIEW)]
 RELEASE_FAILS = [
-    ("a source code longer than 50 characters", {"sourceCode": "x" * 51}, True),
-    ("a source vocabulary id longer than 20 characters", {"sourceVocabulary": "X" * 21}, True),
-    ("a target vocabulary id longer than 20 characters", {"targetVocabulary": "X" * 21}, True),
-    ("a source label longer than 255 characters", {"sourceLabel": "x" * 256}, True),
-    ("a retired record that was never approved", {}, False),
+    ("a source code longer than 50 characters", {"sourceCode": "x" * 51}, APPROVED),
+    ("a source vocabulary id longer than 20 characters", {"sourceVocabulary": "X" * 21}, APPROVED),
+    ("a target vocabulary id longer than 20 characters", {"targetVocabulary": "X" * 21}, APPROVED),
+    ("a source label longer than 255 characters", {"sourceLabel": "x" * 256}, APPROVED),
+    ("a retired record that was never approved", {}, [("MappingRetirement", RETIREMENT)]),
+    ("a retired record that was rejected", {},
+     APPROVED + [("MappingReview", REJECTION), ("MappingRetirement", RETIREMENT)]),
 ]
 
 
@@ -311,10 +318,10 @@ def main():
         expected_header, expected = read_tsv(path)
         if expected_header != header:
             failures.append(f"{os.path.relpath(path, ROOT)}: header {expected_header}, expected {header}")
-        elif got != expected:
-            for row in sorted(set(expected) - set(got)):
+        elif Counter(got) != Counter(expected):
+            for row in sorted((Counter(expected) - Counter(got)).elements()):
                 failures.append(f"{label}: missing {row}")
-            for row in sorted(set(got) - set(expected)):
+            for row in sorted((Counter(got) - Counter(expected)).elements()):
                 failures.append(f"{label}: unexpected {row}")
         else:
             print(f"ok  {label}: the {len(got)} expected rows")
@@ -365,14 +372,11 @@ def main():
         except SQLAlchemyError as e:
             failures.append(f"could not update a mapping set's title: {e.orig or e}")
 
-        for label, change, approved in RELEASE_FAILS:
+        for label, change, entries in RELEASE_FAILS:
             reset(admin, mapping_sql, table_ddl)
             insert(engine, "MappingRecord", RECORD | change)
-            if approved:
-                insert(engine, "MappingReview", REVIEW)
-                insert(engine, "MappingReview", REVIEW_2)
-            else:
-                insert(engine, "MappingRetirement", RETIREMENT)
+            for table, row in entries:
+                insert(engine, table, row)
             try:
                 release(engine, release_sql, ohdsi_columns)
             except (IntegrityError, DataError):

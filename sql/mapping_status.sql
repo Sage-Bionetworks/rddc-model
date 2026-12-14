@@ -5,26 +5,26 @@
 -- LinkML SQL generator makes from schema/mappings.yaml. Postgres. The placeholder
 -- follows OHDSI's SqlRender convention; replace it before running.
 --
--- A review counts only if its reviewer is not an author of the record. The policy in force for a record is the
--- AutoApprovalPolicy for its mappingTool and mappingToolVersion with the latest
--- validFrom on or before its mappingDate. Then, the first that holds:
+-- An approval counts only if its reviewer is not an author of the record; any
+-- rejection counts, including an author's. The policy in force for a record is
+-- the AutoApprovalPolicy for its mappingTool and mappingToolVersion with the
+-- latest validFrom on or before its mappingDate. Then, the first that holds:
 --   RETIRED        the record has a retirement
---   REJECTED       a counted review rejects it
---   APPROVED       a counted review approves it
+--   REJECTED       a review rejects it
+--   APPROVED       a counted approval approves it
 --   AUTO_APPROVED  its confidence is at least the minimumConfidence of the policy
 --                  in force (a policy without one auto-approves nothing)
 --   CANDIDATE      none of these
 --
 -- Columns: id, status, approvals (counted reviewers who approve), approvedOn (the
--- day the record became approved or auto-approved, null if it never did: its
--- mappingDate if the policy in force covers it, or the day of the first counted
--- approval, whichever is earlier), and validTo and replacedBy from the
--- retirement.
+-- day the record became approved or auto-approved: its mappingDate if the policy
+-- in force covers it, or the day of the first counted approval, whichever is
+-- earlier; null if it never was, or if it is rejected), and validTo and
+-- replacedBy from the retirement.
 --
--- The view does not check that the entries make sense together: a retirement of a
--- record that was never approved, or a rejection after approval. Such a record
--- shows as RETIRED or REJECTED, and docs/mapping_records.md lists these as things
--- the store must not allow.
+-- The view does not check that the entries make sense together. A retirement of a
+-- record that was never approved, or that is rejected, shows as RETIRED with no
+-- approvedOn, and the release fails on it.
 
 CREATE VIEW @mappingDatabaseSchema.mapping_status AS
 WITH counted AS (
@@ -42,7 +42,9 @@ approval AS (
   GROUP BY mapping
 ),
 rejection AS (
-  SELECT DISTINCT mapping FROM counted WHERE decision = 'REJECT'
+  SELECT DISTINCT mapping
+  FROM @mappingDatabaseSchema."MappingReview"
+  WHERE decision = 'REJECT'
 ),
 policy AS (
   SELECT DISTINCT ON (r.id) r.id AS mapping, p."minimumConfidence"
@@ -69,7 +71,7 @@ SELECT
     ELSE 'CANDIDATE'
   END AS status,
   coalesce(a.approvals, 0) AS approvals,
-  least(c.day, a.day) AS "approvedOn",
+  CASE WHEN j.mapping IS NULL THEN least(c.day, a.day) END AS "approvedOn",
   t."validTo",
   t."replacedBy"
 FROM @mappingDatabaseSchema."MappingRecord" AS r

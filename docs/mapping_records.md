@@ -69,31 +69,33 @@ status or dates of its own; reviews and a retirement record what happens to it.
 
 ## Status
 
-`sql/mapping_status.sql` computes a record's status. A review counts only if its
-reviewer is not an author of the record. The policy
-in force for a record is the latest one for its tool version whose `validFrom` is
-on or before the record's `mappingDate`, so a later policy does not change a
-record proposed earlier.
+`sql/mapping_status.sql` computes a record's status. An approval counts only if
+its reviewer is not an author of the record. A rejection counts whoever makes it,
+so an author can withdraw their own record. The policy in force for a record is
+the latest one for its tool version whose `validFrom` is on or before the
+record's `mappingDate`, so a later policy does not change a record proposed
+earlier.
 
 The first status that holds is the record's:
 
 | Status | When | Released |
 | --- | --- | --- |
 | `RETIRED` | It has a retirement | Yes, as history |
-| `REJECTED` | A counted review rejects it | No |
-| `APPROVED` | A counted review approves it | Yes |
+| `REJECTED` | A review rejects it | No |
+| `APPROVED` | A counted approval approves it | Yes |
 | `AUTO_APPROVED` | Its `confidence` meets the policy in force | Yes |
 | `CANDIDATE` | None of these | No |
 
 The view also gives `approvedOn`: the record's `mappingDate` if a policy
 auto-approved it, or the day of the first counted approval, whichever is
-earlier.
+earlier. It is empty for a rejected record.
 
 ## What the schema checks
 
 `linkml validate -s schema/mappings.yaml -C MappingSet` checks each entry on its
-own: required slots, enum values, no undefined slots, ranges, and length limits
-that match the `source_to_concept_map` columns the slots are released into. A
+own: required slots, enum values, no undefined slots, ranges, ORCID CURIEs for
+people, and length limits that match the `source_to_concept_map` columns the slots
+are released into. A
 record's rules: a concept id names its `athenaRelease`, and a `mappingTool` has a
 `mappingToolVersion`.
 
@@ -113,7 +115,14 @@ each entry against the schema before writing it.
 The OMOP ETL reads OHDSI's own
 [`source_to_concept_map`](https://ohdsi.github.io/CommonDataModel/cdm54.html#source_to_concept_map)
 (OMOP CDM 5.4), which this module does not redefine.
-`sql/release_source_to_concept_map.sql` appends to it.
+`sql/release_source_to_concept_map.sql` fills it.
+
+Each release is a versioned build of the whole table from the entries as they
+stand, loaded into an empty table. A later release can contradict an earlier one:
+reviews and retirements added since change the next release, not the earlier one.
+Rejecting a released record drops it from the next release with no `U` or `D`
+row; retiring it keeps its history.
+
 Only `exactMatch` and `broadMatch` are released: a `narrowMatch` would record the
 source as something more specific than it is, and `closeMatch` and `relatedMatch`
 are not substitutes for the source.
@@ -178,8 +187,8 @@ table does not tell an exact match from a broad one, or an approved record from
 an auto-approved one.
 
 OHDSI's `NOT NULL` columns and lengths still apply. A record that breaks them,
-including a retired record that was never approved and so has no start date, makes
-the release fail rather than being dropped.
+including a retired record that was never approved or is rejected, and so has no
+start date, makes the release fail rather than being dropped.
 
 ## Expectations the schema and store do not check
 
@@ -188,11 +197,18 @@ These span entries or need Athena. A store or the release build must check them.
 ### Reviews, retirements and policies
 
 - A retirement must name an `APPROVED` or `AUTO_APPROVED` record.
-- A released record must not be rejected. Retire it instead, so the release keeps a
-  `U` or `D` row.
 - A retired record must get no more reviews.
 - A policy's `validFrom` must not be earlier than the day it is written, or it
   changes the status of records already proposed.
+
+### Retirement dates
+
+The release build must check each retirement's `validTo`:
+
+- It must be on or after the record's `approvedOn`, or the row ends before it
+  starts.
+- It must not be after the day of the release. A retired row is marked `U` or `D`
+  at once, so a later `validTo` would stop the mapping's use before that day.
 
 ### Replacement chains
 
@@ -233,6 +249,8 @@ A source code may map to several target concepts, one valid row each.
 
 ## Using the released rows
 
+- Use one release at a time. Each release replaces the table, and can change or
+  drop rows an earlier release had.
 - Look up a source value by `source_code` and `source_vocabulary_id`. Several valid
   rows give several events.
 - Use the valid rows (`invalid_reason IS NULL`) for events of any date, as is usual
@@ -244,8 +262,9 @@ A source code may map to several target concepts, one valid row each.
 
 ## SSSOM export
 
-A record exports with `reviewer_id` from its counted approvals, `review_date` from
-`approvedOn`, and, if rejected, `predicate_modifier: Not`.
+An approved or auto-approved record exports with `reviewer_id` from its counted
+approvals and `review_date` from `approvedOn`. A rejected record does not get
+`predicate_modifier: Not`, which is only for a curator's negative mapping.
 
 ## Checks
 

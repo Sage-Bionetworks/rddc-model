@@ -13,7 +13,7 @@ description: >-
   without review). A record's status is not stored: sql/mapping_status.sql
   computes it from the other entries. A record is approved once a reviewer
   other than its authors has approved it, auto-approved if a policy covers it,
-  and rejected once one reviewer has rejected it; any other record stays a
+  and rejected once any review rejects it; any other record stays a
   candidate. Slots follow SSSOM (Simple Standard for Sharing
   Ontological Mappings) through slot_uri. Records are not OMOP-specific: a
   target can be any vocabulary (SNOMED CT, HPO, MONDO, ...), and the OMOP
@@ -21,18 +21,20 @@ description: >-
   OMOP targets.
 
   The released table the OMOP ETL reads is OHDSI's own source_to_concept_map,
-  so it is not redefined here. The release build
-  (sql/release_source_to_concept_map.sql) writes one row per approved or
-  auto-approved or retired exactMatch or broadMatch record that has an OMOP
-  target. Each slot
-  that carries over names its column in the releasedAs annotation, and its
-  length limit is that column's; an empty sourceConceptId is released as 0.
-  Three columns come from the computed status: valid_start_date is the day the
-  record was approved (for an auto-approved record, its mappingDate),
-  valid_end_date its retirement's validTo (2099-12-31 while
-  open), and invalid_reason is null for an approved record, "U" for a retired
-  one with replacedBy and "D" for a retired one without. docs/mapping_records.md
-  describes the module, the release and what the schema cannot check.
+  so it is not redefined here. Each release is a versioned build of the whole
+  table from the entries as they stand, so a later release can differ from an
+  earlier one. The release build (sql/release_source_to_concept_map.sql)
+  writes one row per approved, auto-approved or retired exactMatch or
+  broadMatch record that has an OMOP target and no predicateModifier. Each
+  slot that carries over names its column in the releasedAs annotation, and
+  its length limit is that column's; an empty sourceConceptId is released as
+  0. Three columns come from the computed status: valid_start_date is the day
+  the record was approved (for an auto-approved record, its mappingDate),
+  valid_end_date its retirement's validTo (2099-12-31 while open), and
+  invalid_reason is null for an approved or auto-approved record, "U" for a
+  retired one with replacedBy and "D" for a retired one without.
+  docs/mapping_records.md describes the module, the release and what the
+  schema cannot check.
 
 license: https://creativecommons.org/publicdomain/zero/1.0/
 
@@ -198,6 +200,7 @@ classes:
         description: Label of the target term.
       targetConceptId:
         range: integer
+        minimum_value: 1
         description: >-
           OMOP targets only: the standard concept_id of the target, from the
           Athena release in athenaRelease.
@@ -238,10 +241,12 @@ classes:
       author:
         multivalued: true
         range: uriorcurie
+        pattern: "^ORCID:\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
         slot_uri: sssom:author_id
         description: >-
           People who proposed the mapping, as ORCID CURIEs. Empty when a tool
-          proposed it. An author's review of their own record does not count.
+          proposed it. An author's approval of their own record does not count;
+          an author's rejection does.
       mappingDate:
         required: true
         range: date
@@ -283,7 +288,7 @@ classes:
     description: >-
       One reviewer's decision on one mapping record. Immutable. One approval
       from a reviewer who is not an author of the record approves it; one
-      rejection rejects it for good.
+      rejection, by anyone including an author, rejects it for good.
     attributes:
       id:
         identifier: true
@@ -295,6 +300,7 @@ classes:
       reviewer:
         required: true
         range: uriorcurie
+        pattern: "^ORCID:\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
         slot_uri: sssom:reviewer_id
         description: The curator who made the decision, as an ORCID CURIE.
       decision:
@@ -346,6 +352,7 @@ classes:
       retiredBy:
         required: true
         range: uriorcurie
+        pattern: "^ORCID:\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
         description: The curator who retired the record, as an ORCID CURIE.
       comment:
         description: More on why the record was retired.
@@ -386,6 +393,7 @@ classes:
       setBy:
         required: true
         range: uriorcurie
+        pattern: "^ORCID:\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
         description: The curator who set the policy, as an ORCID CURIE.
       comment:
         description: Why this cutoff, for example the evaluation it is based on.
@@ -448,7 +456,7 @@ enums:
           match is not proposed again, and a corrected mapping is a new record.
 
   RetirementReasonEnum:
-    description: Why an approved mapping record was retired.
+    description: Why an approved or auto-approved mapping record was retired.
     permissible_values:
       TARGET_DEPRECATED:
         description: The target concept was deprecated in a later vocabulary release.
@@ -459,7 +467,7 @@ enums:
     description: >-
       Where a mapping record is in review. Not stored: sql/mapping_status.sql
       computes it from the record's reviews, retirement and auto-approval
-      policy, counting only reviews by someone other than the record's
+      policy, counting only approvals by someone other than the record's
       authors. A status earlier in this list wins.
     permissible_values:
       RETIRED:
