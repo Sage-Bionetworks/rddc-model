@@ -163,8 +163,10 @@ make data # the data: merges src/data/*.yaml and validates it as a StandardsCata
 `schema/mappings.yaml` (`rddc-mappings`) is a specialized module for the
 processing and harmonization component, separate from the deposit sidecar:
 neither imports the other. It specifies curated mappings from source codes to
-standard terms, with their reviews, retirements and auto-approval policies. All
-entries are immutable, and a record's status is computed from the others.
+standard terms, with their reviews, retirements and auto-approval policies. It is
+for code mappings only; normalizing free text, such as phrases located by span
+offsets, needs its own schema. All entries are immutable, and a record's status
+is computed from the others.
 Approved, auto-approved and retired records with an OMOP target are released into
 OHDSI's `source_to_concept_map`. The module is versioned and tagged with the rest
 of the repository.

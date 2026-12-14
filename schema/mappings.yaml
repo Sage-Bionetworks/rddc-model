@@ -3,8 +3,9 @@ name: rddc-mappings
 title: RDDC curated term mappings
 version: 0.1.0
 description: >-
-  Curated term mappings for RDDC processing and harmonization. A mapping set
-  holds four kinds of immutable entry:
+  Curated term mappings for RDDC processing and harmonization. Code mappings
+  only: a record maps a whole source code, not a span of free text. A mapping
+  set holds four kinds of immutable entry:
   mapping records (one mapping from a source code to a target term, with its
   evidence and vocabulary versions), reviews (one reviewer's decision on one
   record), retirements (the end of a released record) and auto-approval

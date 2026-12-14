@@ -4,6 +4,10 @@
 code to a target term, reviews that approve or reject them, retirements that end
 them, and policies that approve a tool's high-confidence records without review.
 
+The module is for code mappings: each record maps a whole source code, such as a
+local diagnosis code, to a target term. Other normalization, such as mapping
+phrases in free text by their span offsets, needs its own schema.
+
 This page is for two audiences:
 
 - **Implementers** of a curation store, a mapping tool or the release build: the
