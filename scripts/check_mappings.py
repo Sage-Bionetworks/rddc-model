@@ -24,40 +24,51 @@ FILES = ["examples/mappings/*.yaml", "tests/mappings/*.yaml"]
 CASES = os.path.join(ROOT, "tests/mappings/release_cases.yaml")
 
 
-def change(record_id, **slots):
-    """Set slots on one record; a value of None removes the slot."""
+def change(entry_id, entries="mappings", **slots):
+    """Set slots on one entry of a list (mappings, reviews, ...); a value of None removes the slot."""
     def mutate(doc):
-        record = next(r for r in doc["mappings"] if r["id"] == record_id)
+        entry = next(e for e in doc[entries] if e["id"] == entry_id)
         for slot, value in slots.items():
             if value is None:
-                record.pop(slot, None)
+                entry.pop(slot, None)
             else:
-                record[slot] = value
+                entry[slot] = value
     return mutate
 
 
-# Records in release_cases.yaml: case-approved-open (APPROVED, OMOP), case-retired-deleted
-# (RETIRED, OMOP), case-reviewed (REVIEWED, OMOP), case-approved-not-omop (APPROVED, no concept id).
+# Entries in release_cases.yaml: case-approved-open and case-approved-not-omop (records),
+# case-auto-approved (a tool record), rv-01 (a review), rt-02 (a retirement),
+# policy-netrias-1.4.0-2027-01 (an auto-approval policy).
+POLICY = "policy-netrias-1.4.0-2027-01"
 INVALID = [
-    ("an approved OMOP record with no validFrom", change("case-approved-open", validFrom=None)),
-    ("a retired OMOP record with no validFrom", change("case-retired-deleted", validFrom=None)),
     ("a sourceCode of 51 characters", change("case-approved-open", sourceCode="x" * 51)),
     ("a sourceVocabulary of 21 characters", change("case-approved-open", sourceVocabulary="X" * 21)),
     ("a sourceLabel of 256 characters", change("case-approved-open", sourceLabel="x" * 256)),
     ("a targetVocabulary of 21 characters", change("case-approved-open", targetVocabulary="X" * 21)),
     ("an empty sourceCode", change("case-approved-open", sourceCode="")),
+    ("a record without mappingDate", change("case-approved-open", mappingDate=None)),
     ("a sourceConceptId without athenaRelease", change("case-approved-not-omop", sourceConceptId=37420596)),
     ("a sourceConceptId of 0", change("case-approved-source-concept", sourceConceptId=0)),
-    ("an approved record with replacedBy", change("case-approved-open", replacedBy="case-approved-successor")),
+    ("a targetConceptId without athenaRelease", change("case-approved-open", athenaRelease=None)),
+    ("a mappingTool without mappingToolVersion", change("case-auto-approved", mappingToolVersion=None)),
+    ("a record with a status", change("case-approved-open", status="APPROVED")),
+    ("a review without a decision", change("rv-01", "reviews", decision=None)),
+    ("a review with an unknown decision", change("rv-01", "reviews", decision="ABSTAIN")),
+    ("a review without a reviewDate", change("rv-01", "reviews", reviewDate=None)),
+    ("a review without a reviewer", change("rv-01", "reviews", reviewer=None)),
+    ("a retirement without validTo", change("rt-02", "retirements", validTo=None)),
+    ("a retirement without a reason", change("rt-02", "retirements", reason=None)),
+    ("a policy minimumConfidence above 1", change(POLICY, "autoApprovalPolicies", minimumConfidence=1.5)),
+    ("a policy without mappingToolVersion", change(POLICY, "autoApprovalPolicies", mappingToolVersion=None)),
 ]
 
 VALID = [
-    ("a reviewed OMOP record with no validFrom", change("case-reviewed", validFrom=None)),
-    ("an approved record without a concept id and with no validFrom", change("case-approved-not-omop", validFrom=None)),
     ("a sourceCode of 50 characters", change("case-approved-open", sourceCode="x" * 50)),
     ("a sourceVocabulary of 20 characters", change("case-approved-open", sourceVocabulary="X" * 20)),
     ("a sourceLabel of 255 characters", change("case-approved-open", sourceLabel="x" * 255)),
     ("a targetVocabulary of 20 characters", change("case-approved-open", targetVocabulary="X" * 20)),
+    ("a review without a comment", change("rv-10", "reviews", comment=None)),
+    ("a policy without minimumConfidence", change(POLICY, "autoApprovalPolicies", minimumConfidence=None)),
 ]
 
 

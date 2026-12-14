@@ -1,11 +1,14 @@
-# Example mapping set: an approved NF1 diagnosis mapping to SNOMED CT, a
-# rejected match kept as a Not row, and a candidate with an HPO target. The local
-# codes, vocabulary, dates and ORCIDs are illustrative. The approved record's OMOP
-# fields are from Athena v5.0 29-AUG-26, whose SNOMED CT US edition is 2026-03-01;
+# Example mapping set: three records a model and a curator proposed, the reviews
+# that approve the first and reject the second, and the auto-approval policy for
+# the model. The third, an HPO target, is not reviewed, so it stays a candidate.
+# The local codes, vocabulary, dates and ORCIDs are illustrative. The OMOP fields
+# are from Athena v5.0 29-AUG-26, whose SNOMED CT US edition is 2026-03-01;
 # 377252 is the standard concept for SNOMED CT 92824003.
 mappingSetId: https://w3id.org/rddc/mappings/nfdp-diagnosis
 title: NF Data Portal diagnoses
+
 mappings:
+  # Below the model's auto-approval cutoff, so two reviewers approved it.
   - id: nfdp-dx-0001
     sourceCode: nf1_dx
     sourceVocabulary: NFDP_DIAGNOSIS
@@ -18,22 +21,19 @@ mappings:
     targetLabel: Neurofibromatosis type 1
     targetConceptId: 377252
     athenaRelease: v5.0 29-AUG-26
-    confidence: 0.97
+    confidence: 0.93
     justification: semapv:MachineLearningBasedMatching
     mappingTool: Netrias model
     mappingToolVersion: 1.4.0
-    reviewer:
-      - ORCID:0000-0000-0000-0000
-    status: APPROVED
-    validFrom: "2027-01-01"
+    mappingDate: "2026-12-14"
 
+  # Rejected by a reviewer. Kept, so the model's match is not proposed again.
   - id: nfdp-dx-0002
     sourceCode: nf1_dx
     sourceVocabulary: NFDP_DIAGNOSIS
     sourceVocabularyVersion: "2026-11"
     sourceLabel: NF1
     predicate: skos:exactMatch
-    predicateModifier: Not
     targetCode: "19133005"
     targetVocabulary: SNOMED
     targetVocabularyVersion: SNOMED CT US 20260301
@@ -42,10 +42,9 @@ mappings:
     justification: semapv:MachineLearningBasedMatching
     mappingTool: Netrias model
     mappingToolVersion: 1.4.0
-    reviewer:
-      - ORCID:0000-0000-0000-0000
-    status: REJECTED
+    mappingDate: "2026-12-14"
 
+  # A curator's mapping to HPO. Not reviewed yet: a candidate.
   - id: nfdp-dx-0003
     sourceCode: cafe_au_lait
     sourceVocabulary: NFDP_DIAGNOSIS
@@ -59,4 +58,31 @@ mappings:
     justification: semapv:ManualMappingCuration
     author:
       - ORCID:0000-0000-0000-0000
-    status: CANDIDATE
+    mappingDate: "2026-12-15"
+
+reviews:
+  - id: nfdp-dx-review-0001
+    mapping: nfdp-dx-0001
+    reviewer: ORCID:0000-0000-0000-0001
+    decision: APPROVE
+    reviewDate: "2026-12-20"
+  - id: nfdp-dx-review-0002
+    mapping: nfdp-dx-0001
+    reviewer: ORCID:0000-0000-0000-0002
+    decision: APPROVE
+    reviewDate: "2027-01-04"
+  - id: nfdp-dx-review-0003
+    mapping: nfdp-dx-0002
+    reviewer: ORCID:0000-0000-0000-0001
+    decision: REJECT
+    reviewDate: "2026-12-20"
+    comment: The source is NF1 specifically, not the unspecified syndrome.
+
+autoApprovalPolicies:
+  - id: nfdp-policy-netrias-1.4.0
+    mappingTool: Netrias model
+    mappingToolVersion: 1.4.0
+    minimumConfidence: 0.95
+    validFrom: "2026-12-01"
+    setBy: ORCID:0000-0000-0000-0002
+    comment: Illustrative cutoff; a real one comes from an evaluation of this model version.

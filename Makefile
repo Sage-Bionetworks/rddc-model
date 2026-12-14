@@ -35,8 +35,9 @@ data:
 mappings:
 	python3 scripts/check_mappings.py
 
-# The mapping schema as Postgres tables (the LinkML SQL generator's Postgres DDL), and the
-# release query sql/release_source_to_concept_map.sql into OHDSI's own source_to_concept_map
+# The mapping schema as Postgres tables (the LinkML SQL generator's Postgres DDL) with the
+# store rules and status view in sql/, and the release query
+# sql/release_source_to_concept_map.sql into OHDSI's own source_to_concept_map
 # (CDM v5.4.3 DDL, downloaded and checksummed; OHDSI_CDM_DDL=<file> uses a local copy).
 # Needs a Postgres server and psycopg2-binary; works in scratch Postgres schemas it drops.
 MAPPINGS_DATABASE_URL?=postgresql+psycopg2://postgres:postgres@localhost:5432/postgres

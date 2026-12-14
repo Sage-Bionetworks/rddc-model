@@ -163,25 +163,31 @@ make data # the data: merges src/data/*.yaml and validates it as a StandardsCata
 `schema/mappings.yaml` (`rddc-mappings`) is a specialized module for the
 processing and harmonization component, separate from the deposit sidecar. It
 imports none of the other modules, and they do not use it. It records curated
-mappings from source codes to standard terms: a `MappingSet` of
-`MappingRecord`s, each a source code mapped to a target term with its evidence,
-review status and vocabulary versions. Slots follow SSSOM. Records with an OMOP
-target are released into OHDSI's own `source_to_concept_map` for the OMOP ETL.
-The module is versioned and tagged with the rest of the repository.
+mappings from source codes to standard terms. A `MappingSet` holds mapping
+records (a source code mapped to a target term, with its evidence and
+vocabulary versions), the reviews that approve or reject them, the retirements
+that end them, and auto-approval policies for high-confidence tool output. Every
+entry is written once and never changed; a record's status is computed from the
+others. Slots follow SSSOM. Approved, auto-approved and retired records with an
+OMOP target are released into OHDSI's own `source_to_concept_map` for the OMOP
+ETL. The module is versioned and tagged with the rest of the repository.
 
 [docs/mapping_records.md](docs/mapping_records.md) is the reference for
 implementers of a curation store, a mapping tool or the release build, and for
-users of the released table. It covers what the schema and the Postgres tables
-check, the release, and the expectations the schema cannot check.
+users of the released table. It covers the entries, how status is computed,
+what the schema and the Postgres tables check, the release, and the expectations
+neither checks.
 
 | Path | What |
 | --- | --- |
 | `schema/mappings.yaml` | The LinkML module. Slots that carry over to `source_to_concept_map` name their column in a `releasedAs` annotation |
-| `sql/release_source_to_concept_map.sql` | Release query: approved and retired exact and broad matches with an OMOP target into `source_to_concept_map` (Postgres) |
+| `sql/mapping_store.sql` | Store rules for the generated Postgres tables: entries are add-only, one retirement per record, one policy per tool version and day |
+| `sql/mapping_status.sql` | The `mapping_status` view: each record's status and approval date |
+| `sql/release_source_to_concept_map.sql` | Release query: approved, auto-approved and retired exact and broad matches with an OMOP target into `source_to_concept_map` (Postgres) |
 | `examples/mappings/` | Example mapping sets |
-| `tests/mappings/` | Release cases for the release query and the rows it must write |
+| `tests/mappings/` | Release cases, with the status and released rows each must give |
 | `scripts/check_mappings.py` | Validates the mapping sets, plus mutations that must fail or pass (`make mappings`) |
-| `scripts/check_mappings_sql.py` | Checks the generated Postgres tables and the release against OHDSI's CDM v5.4.3 DDL (`make mappings-sql`) |
+| `scripts/check_mappings_sql.py` | Checks the generated Postgres tables, store rules, status view and release against OHDSI's CDM v5.4.3 DDL (`make mappings-sql`) |
 | `docs/mapping_records.md` | The module for implementers and users of the release |
 
 ### Check
@@ -189,7 +195,7 @@ check, the release, and the expectations the schema cannot check.
 ```bash
 pip install "linkml==1.11.1" psycopg2-binary
 make mappings       # example mapping sets and release cases against MappingSet, plus mutations that must fail or pass
-make mappings-sql   # Postgres tables and the release into source_to_concept_map (needs a Postgres server; set MAPPINGS_DATABASE_URL)
+make mappings-sql   # Postgres tables, store rules, status view and the release into source_to_concept_map (needs a Postgres server; set MAPPINGS_DATABASE_URL)
 ```
 
 CI runs both, `make mappings-sql` against a Postgres 17 service.
